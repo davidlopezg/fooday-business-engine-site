@@ -9,7 +9,7 @@
   <h1>Arquitectura objetivo</h1>
   <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
 </header>
-<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html" class="here">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html" class="here">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="modelo.html">Modelo de datos</a><a href="criterios.html">Criterios de aceptación</a><a href="esquema.html">Esquema</a></nav>
 <h1>05 · Arquitectura Objetivo</h1>
 <blockquote>
 <p><strong>Fecha:</strong> 2026-12-07
@@ -55,7 +55,7 @@
 │     investigación (cron)   │
 │   • integraciones terceros │
 │   • REGISTRO DE AUDITORÍA   │
-│     EN GIT (fooday-n8n)     │
+│     EN GIT ([REPO-PRIVADO])     │
 └────────────┬───────────────┘
              │ HTTP a APIs de terceros
              ▼
@@ -100,17 +100,17 @@
 <td>Escribir en el CRM sin control (todas las escrituras, vía tool, dejan traza)</td>
 </tr>
 <tr>
-<td><strong><code>fooday-n8n</code></strong></td>
+<td><strong><code>[REPO-PRIVADO]</code></strong></td>
 <td>Versionado de workflows, plan/diff/aprobación, logs de ejecución, auditoría</td>
 <td>Orquestar lógica de negocio</td>
 </tr>
 <tr>
-<td><strong><code>fooday-intelligence-core</code></strong></td>
+<td><strong><code>[REPO-PRIVADO]</code></strong></td>
 <td>Biblioteca de prompts, skills y conocimiento (<code>knowledge/</code>, <code>agents/</code>); sede de la memoria</td>
 <td>Almacenar datos del pipeline</td>
 </tr>
 <tr>
-<td><strong><code>fooday-productivity</code></strong></td>
+<td><strong><code>[REPO-PRIVADO]</code></strong></td>
 <td>Sistema personal de productividad (separado)</td>
 <td>CRM</td>
 </tr>
@@ -177,7 +177,7 @@
 <td>Propuestas comerciales</td>
 <td><code>Proposal</code> (custom) + <code>Note</code></td>
 <td>Firma</td>
-<td><code>fooday-productivity</code> (<code>propuestas</code>)</td>
+<td><code>[REPO-PRIVADO]</code> (<code>propuestas</code>)</td>
 </tr>
 <tr>
 <td>Conversaciones, mensajes</td>
@@ -193,13 +193,13 @@
 </tr>
 <tr>
 <td><strong>Histórico de automatizaciones</strong></td>
-<td><strong>Git</strong> (<code>fooday-n8n/backups</code> + <code>logs/agent_runs/*.jsonl</code>)</td>
+<td><strong>Git</strong> (<code>[REPO-PRIVADO]/backups</code> + <code>logs/agent_runs/*.jsonl</code>)</td>
 <td>Auditoría</td>
 <td>—</td>
 </tr>
 <tr>
 <td><strong>Tareas personales / productividad</strong></td>
-<td><code>fooday-productivity</code> + Supabase <code>david-productividad</code></td>
+<td><code>[REPO-PRIVADO]</code> + Supabase <code>david-productividad</code></td>
 <td>—</td>
 <td>—</td>
 </tr>
@@ -211,7 +211,7 @@
 </tr>
 <tr>
 <td>Conocimiento y prompts</td>
-<td><code>fooday-intelligence-core/knowledge</code> + <code>agents</code> + <code>skills</code></td>
+<td><code>[REPO-PRIVADO]/knowledge</code> + <code>agents</code> + <code>skills</code></td>
 <td>Inyectado en la app de Twenty</td>
 <td>—</td>
 </tr>
@@ -413,7 +413,7 @@
 <td>I12</td>
 <td>Registro de auditoría</td>
 <td>escritura</td>
-<td><code>fooday-n8n</code> CLI → Git</td>
+<td><code>[REPO-PRIVADO]</code> CLI → Git</td>
 <td>🟢 <strong>Disponible</strong> (tras arreglar la API key)</td>
 <td>0 €</td>
 </tr>
@@ -532,7 +532,7 @@
 <tr>
 <td><strong>D-06</strong></td>
 <td>¿Dónde reside el repo de Business Engine?</td>
-<td><strong>Repo nuevo privado <code>fooday-business-engine</code></strong> (o <code>docs/business-engine</code> en <code>fooday-intelligence-core</code>)</td>
+<td><strong>Repo nuevo privado <code>fooday-business-engine</code></strong> (o <code>docs/business-engine</code> en <code>[REPO-PRIVADO]</code>)</td>
 <td>Fase 1</td>
 </tr>
 <tr>

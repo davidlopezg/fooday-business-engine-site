@@ -1,0 +1,1895 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelo de datos · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Modelo de datos</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="modelo.html" class="here">Modelo de datos</a><a href="criterios.html">Criterios de aceptación</a><a href="esquema.html">Esquema</a></nav>
+<h1>06 · Modelo de Datos Propuesto</h1>
+<blockquote>
+<p><strong>Fecha:</strong> 2026-12-07
+<strong>Destino:</strong> objetos y campos de <strong>Twenty</strong> (core + custom). <strong>No se crea ninguna base de datos nueva.</strong>
+<strong>Convenciones:</strong> <code>id</code> (uuid), <code>createdAt</code>/<code>updatedAt</code>/<code>createdBy</code>/<code>position</code> los aporta Twenty. Campos <code>Select</code> = lista cerrada; <code>Relation</code> = relación N:1 o N:M; <code>JSON</code> = estructura libre con esquema documentado; <code>Rating</code> 0–5; <code>Currency</code> con divisa.</p>
+</blockquote>
+<hr>
+<h2>1. Vista de relaciones</h2>
+<pre><code>                         ┌──────────────┐
+                         │   Company    │  (core)
+                         └──────┬───────┘
+        ┌───────────────┬───────┼────────────┬─────────────────┬──────────────┐
+        │ 1:N           │ N:M   │ 1:N        │ 1:N             │ 1:N          │
+        ▼               ▼       ▼            ▼                 ▼              ▼
+   ┌─────────┐   ┌──────────────┐  ┌────────────┐  ┌──────────────┐  ┌───────────┐
+   │  Person │   │ Relationship │  │  Signal    │  │    Note      │  │   Task    │
+   │ (core)  │   │  (custom)    │  │  (custom)  │  │   (core)     │  │  (core)   │
+   └────┬────┘   └──────┬───────┘  └─────┬──────┘  └──────────────┘  └───────────┘
+        │                │                │
+        │                │         ┌──────▼───────┐
+        │                │         │ Hypothesis   │  (custom)
+        │                │         │  (custom)    │
+        │                │         └──────┬───────┘
+        │                │                │
+        │         ┌──────▼────────────┐   │
+        └────────►│   Opportunity     │◄──┘
+                  │     (core)        │
+                  └──────┬────────────┘
+                         │ 1:N
+          ┌──────────────┼───────────────┬──────────────┐
+          ▼              ▼               ▼              ▼
+   ┌────────────┐ ┌────────────┐ ┌──────────────┐ ┌────────────┐
+   │  Proposal  │ │  Contract  │ │ AccessStrategy│ │ Engagement │
+   │  (custom)  │ │  (custom)  │ │   (custom)   │ │  (custom)  │
+   └────────────┘ └────────────┘ └──────────────┘ └────────────┘
+</code></pre>
+<blockquote>
+<p>💡 <strong>Todos los objetos custom (5–8) se crean vía Metadata API y se versionan en Git</strong> (el esquema es un artefacto, no un estado invisible).</p>
+</blockquote>
+<hr>
+<h2>2. Objetos core — ampliación de Twenty</h2>
+<blockquote>
+<p>✅ <strong>HECHO (2026-12-07) — verificación contra el SDK (<code>STANDARD_OBJECT</code>):</strong> Twenty <strong>ya trae</strong> muchos de los campos que este documento_affirmaba tener que añadir. Se han <strong>omitido deliberadamente</strong> para no duplicar:</p>
+<table>
+<thead>
+<tr>
+<th>Objeto</th>
+<th>Campos que YA existen en el core (no se añaden)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Company</code></td>
+<td><code>name</code>, <strong><code>domainName</code></strong> (clave de deduplicación), <code>address</code>, <code>linkedinLink</code>, <code>annualRevenue</code>, <code>people</code>, <code>opportunities</code>, <code>taskTargets</code>, <code>noteTargets</code></td>
+</tr>
+<tr>
+<td><code>Person</code></td>
+<td><code>name</code>, <strong><code>emails</code></strong>, <strong><code>phones</code></strong>, <code>jobTitle</code>, <code>linkedinLink</code>, <code>company</code>, <code>pointOfContactForOpportunities</code>, <code>taskTargets</code>, <code>noteTargets</code></td>
+</tr>
+<tr>
+<td><code>Opportunity</code></td>
+<td><code>name</code>, <code>amount</code>, <code>closeDate</code>, <strong><code>stage</code></strong> (pipeline), <strong><code>pointOfContact</code></strong> (= <code>primaryContact</code>), <code>company</code>, <code>owner</code>, <code>taskTargets</code>, <code>noteTargets</code></td>
+</tr>
+<tr>
+<td><code>Note</code></td>
+<td><code>title</code>, <code>bodyV2</code>, <code>noteTargets</code> (relación morfológica a <strong>cualquier</strong> objeto)</td>
+</tr>
+<tr>
+<td><code>Task</code></td>
+<td><code>title</code>, <code>bodyV2</code>, <code>dueAt</code>, <code>status</code>, <code>assignee</code>, <code>taskTargets</code></td>
+</tr>
+</tbody></table>
+<p><strong>Consecuencias de diseño (importantes):</strong></p>
+<ol>
+<li><strong><code>Opportunity.stage</code> es el campo nativo del pipeline.</strong> No se crea un campo de etapa paralelo. El objeto custom <code>Stage</code> guarda los metadatos de cada etapa (criterios, SLA, orden) y se enlaza por <code>stageKey</code> = valor de la etapa nativa.</li>
+<li><strong><code>Opportunity.primaryContact</code> = <code>Opportunity.pointOfContact</code></strong> (nativo).</li>
+<li><strong><code>Note.noteTargets</code> y <code>Task.taskTargets</code></strong> permiten enlazar con cualquier objeto (incluidos los custom) sin camposDedicated adicionales.</li>
+<li><code>Task.status</code> (nativo) = ciclo de vida de la tarea en Twenty; <code>Task.statusDetail</code> (añadido) = estado operativo propio de FOODAY (<code>PENDIENTE</code>, <code>EN_PROGRESO</code>, <code>BLOQUEADA</code>, <code>HECHA</code>, <code>DESCARTADA</code>), que no encaja en las opciones nativas.</li>
+</ol>
+</blockquote>
+<h3>2.1 <code>Company</code> (core) — campos a añadir</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Requerido</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>Text</td>
+<td>core</td>
+<td>Nombre comercial</td>
+</tr>
+<tr>
+<td><code>domainName</code></td>
+<td>Text</td>
+<td>sí</td>
+<td><strong>Clave de deduplicación</strong> (§6)</td>
+</tr>
+<tr>
+<td><code>sector</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>HOSTELERIA</code>, <code>RESTAURACION</code>, <code>HOTELERIA</code>, <code>RETAIL</code>, <code>SERVICIOS</code>, <code>INDUSTRIA</code>, <code>LOGISTICA</code>, <code>AGRICULTURA</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>subsector</code></td>
+<td>Text</td>
+<td>no</td>
+<td>Matiz (p. ej. «restaurante de temporada»)</td>
+</tr>
+<tr>
+<td><code>companySize</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>1-9</code>, <code>10-49</code>, <code>50-199</code>, <code>200-999</code>, <code>1000+</code>, <code>DESCONOCIDO</code></td>
+</tr>
+<tr>
+<td><code>employeeCount</code></td>
+<td>Number</td>
+<td>no</td>
+<td>Rellenado por PDL o fuente oficial</td>
+</tr>
+<tr>
+<td><code>revenueRange</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>&lt;500K</code>, <code>500K-1M</code>, <code>1M-5M</code>, <code>5M-25M</code>, <code>25M+</code>, <code>DESCONOCIDO</code></td>
+</tr>
+<tr>
+<td><code>city</code></td>
+<td>Text</td>
+<td>sí</td>
+<td><strong>Clave de filtrado</strong> (prioridad geográfica)</td>
+</tr>
+<tr>
+<td><code>province</code></td>
+<td>Text</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>country</code></td>
+<td>Text</td>
+<td>sí</td>
+<td><code>ES</code> por defecto</td>
+</tr>
+<tr>
+<td><code>website</code></td>
+<td>Text</td>
+<td>no</td>
+<td>URL canónica</td>
+</tr>
+<tr>
+<td><code>linkedinUrl</code></td>
+<td>Text</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>emails</code></td>
+<td>Composite (Emails)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>phones</code></td>
+<td>Composite (Phones)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isCustomer</code></td>
+<td>Boolean</td>
+<td>sí</td>
+<td><code>false</code> por defecto; <strong>no se borran clientes</strong></td>
+</tr>
+<tr>
+<td><code>customerSince</code></td>
+<td>Date</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>foodayScore</code></td>
+<td>Number</td>
+<td>sí</td>
+<td>0–100, denormalizado para ordenar y filtrar</td>
+</tr>
+<tr>
+<td><code>foodayTier</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> — prioridad de trabajo</td>
+</tr>
+<tr>
+<td><code>researchStatus</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>NO_INICIADA</code>, <code>EN_CURSO</code>, <code>COMPLETA</code>, <code>REVISAR</code></td>
+</tr>
+<tr>
+<td><code>lastSignalAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td>Última señal detectada</td>
+</tr>
+<tr>
+<td><code>lastContactAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td>Lo mantiene la app <code>last-contact</code> o la lógica</td>
+</tr>
+<tr>
+<td><code>pdCompanyId</code></td>
+<td>Text</td>
+<td>no</td>
+<td>ID de People Data Labs (idempotencia de enriquecimiento)</td>
+</tr>
+<tr>
+<td><code>enrichedAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>enrichmentStatus</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>NO_ENRIQUECIDO</code>, <code>EN_CURSO</code>, <code>ENRIQUECIDO</code>, <code>SIN_MATCH</code></td>
+</tr>
+<tr>
+<td><code>duplicateOf</code></td>
+<td>Relation → Company</td>
+<td>no</td>
+<td><strong>Detección de duplicados</strong></td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>JSON</td>
+<td>sí</td>
+<td>Ver §7</td>
+</tr>
+</tbody></table>
+<h3>2.2 <code>Person</code> (core) — campos a añadir</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Requerido</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code> / <code>email</code> / <code>phone</code> / <code>city</code> / <code>jobTitle</code></td>
+<td>core</td>
+<td>—</td>
+<td></td>
+</tr>
+<tr>
+<td><code>linkedinUrl</code></td>
+<td>Text</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>DECISOR</code>, <code>INFLUYENTE</code>, <code>TECNICO</code>, <code>COMERCIAL</code>, <code>FINANZAS</code>, <code>OPERACIONES</code>, <code>DESCONOCIDO</code></td>
+</tr>
+<tr>
+<td><code>influence</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>ALTA</code>, <code>MEDIA</code>, <code>BAJA</code></td>
+</tr>
+<tr>
+<td><code>seniority</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>PROPIETARIO</code>, <code>DIRECTOR</code>, <code>GERENTE</code>, <code>RESPONSABLE</code>, <code>TECNICO</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>isDecisionMaker</code></td>
+<td>Boolean</td>
+<td>sí</td>
+<td>Derivado de <code>role</code> + <code>seniority</code></td>
+</tr>
+<tr>
+<td><code>isReferral</code></td>
+<td>Boolean</td>
+<td>sí</td>
+<td><strong>Prescriptor</strong> (ver <code>Relationship</code>)</td>
+</tr>
+<tr>
+<td><code>affiliation</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>CLIENTE</code>, <code>PROVEEDOR</code>, <code>ALIANZA</code>, <code>COMPETIDOR</code>, <code>CONSULTOR</code>, <code>DESCONOCIDO</code></td>
+</tr>
+<tr>
+<td><code>relationshipStrength</code></td>
+<td>Number</td>
+<td>no</td>
+<td>0–5, }}&quot;confianza en la relación&quot;</td>
+</tr>
+<tr>
+<td><code>pdPersonId</code></td>
+<td>Text</td>
+<td>no</td>
+<td>Idempotencia PDL</td>
+</tr>
+<tr>
+<td><code>lastContactAt</code> / <code>lastInboundAt</code> / <code>lastOutboundAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td>App <code>last-contact</code></td>
+</tr>
+<tr>
+<td><code>contactable</code></td>
+<td>Boolean</td>
+<td>sí</td>
+<td><code>false</code> ⇒ <strong>no contactar</strong> (supresión GDPR/LSSI)</td>
+</tr>
+<tr>
+<td><code>suppressionReason</code></td>
+<td>Text</td>
+<td>no</td>
+<td>Ej. <code>OPPOSITION</code>, <code>REQUESTED_OPT_OUT</code>, <code>GDPR_ERASURE</code></td>
+</tr>
+<tr>
+<td><code>preferredChannel</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>EMAIL</code>, <code>LINKEDIN</code>, <code>PHONE</code>, <code>IN_PERSON</code>, <code>REFERRAL</code></td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>JSON</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>2.3 <code>Opportunity</code> (core) — campos a añadir</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Requerido</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>Text</td>
+<td>core</td>
+<td>«Empresa — servicio / hipótesis»</td>
+</tr>
+<tr>
+<td><code>stage</code></td>
+<td>Select</td>
+<td>sí</td>
+<td>Las 9 etapas (§3)</td>
+</tr>
+<tr>
+<td><code>company</code></td>
+<td>Relation → Company</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>primaryContact</code></td>
+<td>Relation → Person</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code></td>
+<td>Currency</td>
+<td>no</td>
+<td>Valor potencial estimado</td>
+</tr>
+<tr>
+<td><code>currency</code></td>
+<td>Text</td>
+<td>no</td>
+<td><code>EUR</code></td>
+</tr>
+<tr>
+<td><code>closeDate</code></td>
+<td>Date</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>probability</code></td>
+<td>Number</td>
+<td>no</td>
+<td>0–100</td>
+</tr>
+<tr>
+<td><strong><code>score</code></strong></td>
+<td>Number</td>
+<td>sí</td>
+<td>0–100 (desglose en <code>scoreBreakdown</code>)</td>
+</tr>
+<tr>
+<td><code>scoreBreakdown</code></td>
+<td>JSON</td>
+<td>sí</td>
+<td>§3.2</td>
+</tr>
+<tr>
+<td><code>priority</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>P1</code>, <code>P2</code>, <code>P3</code></td>
+</tr>
+<tr>
+<td><code>serviceLine</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>DIAGNOSTICO_RENTABILIDAD</code>, <code>PROCESOS_Y_OPERACIONES</code>, <code>TECNOLOGIA_Y_DATOS</code>, <code>MARGEN_Y_PRECIOS</code>, <code>ORGANIZACION_Y_PERSONAS</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>MARKET_SCOUT</code>, <code>REFERRAL</code>, <code>INBOUND</code>, <code>CONTACTO_DIRECTO</code>, <code>AMPLIACION</code>, <code>EVENTO</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>EMAIL</code>, <code>LINKEDIN</code>, <code>TELEFONO</code>, <code>VISITA</code>, <code>EVENTO</code>, <code>REFERRAL</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>blockedReason</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>SIN_RESPUESTA</code>, <code>SIN_DECISOR</code>, <code>PRESUPUESTO</code>, <code>MOMENTO_INOPORTUNO</code>, <code>NO_ENCUADRA</code>, <code>COMPETENCIA</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>lostReason</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>PRECIOS</code>, <code>SIN_INTERES</code>, <code>INCREDIBILIDAD</code>, <code>TIMING</code>, <code>CONCURSO_INTERNO</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><strong><code>learning</code></strong></td>
+<td>Text</td>
+<td>sí</td>
+<td><strong>Qué aprendimos</strong> — obligatorio al descartar</td>
+</tr>
+<tr>
+<td><code>nextAction</code></td>
+<td>Text</td>
+<td>sí</td>
+<td>Acción concreta</td>
+</tr>
+<tr>
+<td><code>nextActionDate</code></td>
+<td>Date</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>nextActionOwner</code></td>
+<td>Select</td>
+<td>no</td>
+<td><code>DAVID</code>, <code>PTE</code>, <code>OTRO</code></td>
+</tr>
+<tr>
+<td><code>reviewDate</code></td>
+<td>Date</td>
+<td>sí</td>
+<td>Fecha de revisión</td>
+</tr>
+<tr>
+<td><code>reactivable</code></td>
+<td>Boolean</td>
+<td>sí</td>
+<td><code>true</code> salvo que se marque definitivamente</td>
+</tr>
+<tr>
+<td><code>stageEnteredAt</code></td>
+<td>Date</td>
+<td>sí</td>
+<td>⇒ <strong>tiempo en cada etapa</strong></td>
+</tr>
+<tr>
+<td><code>archivedAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td>⇒ oportunidad archivada, <strong>nunca borrada</strong></td>
+</tr>
+<tr>
+<td><code>reopenedCount</code></td>
+<td>Number</td>
+<td>sí</td>
+<td>Nº de reactivaciones</td>
+</tr>
+<tr>
+<td><code>referredBy</code></td>
+<td>Relation → Person</td>
+<td>no</td>
+<td><strong>Derivación a prescriptor</strong></td>
+</tr>
+<tr>
+<td><code>referredPartner</code></td>
+<td>Text</td>
+<td>no</td>
+<td>Socio/consultor externo</td>
+</tr>
+<tr>
+<td><code>hypotheses</code></td>
+<td>Relation → Hypothesis (N:M)</td>
+<td>sí</td>
+<td></td>
+</tr>
+<tr>
+<td><code>accessStrategies</code></td>
+<td>Relation → AccessStrategy (N:M)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>proposals</code></td>
+<td>Relation → Proposal (N:M)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>engagements</code></td>
+<td>Relation → Engagement (N:M)</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>approvalState</code></td>
+<td>Select</td>
+<td>sí</td>
+<td><code>NO_APLICA</code>, <code>PENDIENTE</code>, <code>APROBADO</code>, <code>RECHAZADO</code>, <code>ENVIADO</code></td>
+</tr>
+<tr>
+<td><code>approvedBy</code></td>
+<td>Relation → Person (o texto)</td>
+<td>no</td>
+<td>Quién aprobó</td>
+</tr>
+<tr>
+<td><code>approvedAt</code></td>
+<td>Date</td>
+<td>no</td>
+<td></td>
+</tr>
+<tr>
+<td><code>provenance</code></td>
+<td>JSON</td>
+<td>sí</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>2.4 <code>Task</code> (core) — campos a añadir</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code>, <code>status</code>, <code>dueDate</code>, <code>assignee</code></td>
+<td>core</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Select</td>
+<td><code>ACCION</code>, <code>APROBACION</code>, <code>RESPUESTA_PENDIENTE</code>, <code>REUNION_PREPARACION</code>, <code>SEGUIMIENTO</code>, <code>INVESTIGACION</code></td>
+</tr>
+<tr>
+<td><code>relatedCompany</code></td>
+<td>Relation → Company</td>
+<td></td>
+</tr>
+<tr>
+<td><code>relatedOpportunity</code></td>
+<td>Relation → Opportunity</td>
+<td></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Select</td>
+<td><code>AGENTE</code>, <code>HUMANO</code>, <code>N8N</code>, <code>SISTEMA</code></td>
+</tr>
+<tr>
+<td><code>suggestedBy</code></td>
+<td>Text</td>
+<td>Agente que propuso (trazabilidad)</td>
+</tr>
+<tr>
+<td><code>approvedBy</code> / <code>approvedAt</code></td>
+<td>Text / Date</td>
+<td>Si requiere aprobación</td>
+</tr>
+<tr>
+<td><code>statusDetail</code></td>
+<td>Select</td>
+<td><code>PENDIENTE</code>, <code>EN_PROGRESO</code>, <code>BLOQUEADA</code>, <code>HECHA</code>, <code>DESCARTADA</code></td>
+</tr>
+</tbody></table>
+<h3>2.5 <code>Note</code> (core) — campos a añadir</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code>, <code>body</code></td>
+<td>core</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Select</td>
+<td><code>INVESTIGACION</code>, <code>BORRADOR_COMUNICACION</code>, <code>RESPUESTA</code>, <code>ACTA_REUNION</code>, <code>DIAGNOSTICO</code>, <code>APRENDIZAJE</code>, <code>NOTA</code></td>
+</tr>
+<tr>
+<td><code>relatedCompany</code> / <code>relatedOpportunity</code> / <code>relatedPerson</code></td>
+<td>Relation</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>BORRADOR</code>, <code>PENDIENTE_APROBACION</code>, <code>APROBADO</code>, <code>ENVIADO</code>, <code>ARCHIVADO</code></td>
+</tr>
+<tr>
+<td><code>authorType</code></td>
+<td>Select</td>
+<td><code>HUMANO</code>, <code>AGENTE</code>, <code>N8N</code></td>
+</tr>
+<tr>
+<td><code>modelUsed</code></td>
+<td>Text</td>
+<td>Trazabilidad de coste</td>
+</tr>
+<tr>
+<td><code>approvedBy</code> / <code>approvedAt</code></td>
+<td>Text / Date</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Objetos custom</h2>
+<h3>3.1 <code>Stage</code> (custom) — <strong>pipeline de 9 etapas, parametrizable</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>name</code></td>
+<td>Text</td>
+<td><code>DETECTADA</code>, <code>INVESTIGADA</code>, <code>CUALIFICADA</code>, <code>ACCESO IDENTIFICADO</code>, <code>CONTACTADA</code>, <code>CONVERSACIÓN ACTIVA</code>, <code>REUNIÓN</code>, <code>PROPUESTA</code>, <code>CLIENTE</code></td>
+</tr>
+<tr>
+<td><code>order</code></td>
+<td>Number</td>
+<td>1–9</td>
+</tr>
+<tr>
+<td><code>isClosed</code></td>
+<td>Boolean</td>
+<td>Sólo <code>CLIENTE</code> es éxito; las demás son etapas activas</td>
+</tr>
+<tr>
+<td><code>isFinal</code></td>
+<td>Boolean</td>
+<td><code>CLIENTE</code></td>
+</tr>
+<tr>
+<td><code>entryCriterion</code></td>
+<td>Text</td>
+<td>Condición para entrar</td>
+</tr>
+<tr>
+<td><code>exitCriterion</code></td>
+<td>Text</td>
+<td>Condición para salir</td>
+</tr>
+<tr>
+<td><code>slaDays</code></td>
+<td>Number</td>
+<td>Tiempo máximo esperado</td>
+</tr>
+<tr>
+<td><code>color</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isArchived</code></td>
+<td>Boolean</td>
+<td>Nunca se borran etapas; se archivan</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Por qué un objeto y no un <code>Select</code>:</strong> permite SLA, criterios, orden y color editables, y <strong>mantener el histórico</strong> (el <code>Select</code> no guarda cuándo se pasó por una etapa). El <code>Opportunity.stage</code> sigue siendo un <code>Select</code> para análisis rápido, alimentado desde <code>Stage</code>.</p>
+</blockquote>
+<h3>3.2 <code>Signal</code> (custom) — señal de negocio detectada</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code></td>
+<td>Text</td>
+<td>Ej. «Cerró un local en Castelldefels»</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Select</td>
+<td><code>CRECIMIENTO</code>, <code>CONTRICCION</code>, <code>CAMBIO_DIRECTIVO</code>, <code>NUEVO_SERVICIO</code>, <code>INVERSION</code>, <code>REGULATORIO</code>, <code>QUEJA_PUBLICA</code>, <code>CONTRATACION</code>, <code>OTRO</code></td>
+</tr>
+<tr>
+<td><code>severity</code></td>
+<td>Select</td>
+<td><code>BAJA</code>, <code>MEDIA</code>, <code>ALTA</code></td>
+</tr>
+<tr>
+<td><code>sourceUrl</code></td>
+<td>Text</td>
+<td><strong>Obligatorio</strong>: evidencia</td>
+</tr>
+<tr>
+<td><code>sourceType</code></td>
+<td>Select</td>
+<td><code>EXA</code>, <code>PDL</code>, <code>MANUAL</code>, <code>N8N</code>, <code>WEB</code>, <code>OTRO</code></td>
+</tr>
+<tr>
+<td><code>observedAt</code></td>
+<td>Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>company</code></td>
+<td>Relation → Company</td>
+<td></td>
+</tr>
+<tr>
+<td><code>opportunity</code></td>
+<td>Relation → Opportunity</td>
+<td></td>
+</tr>
+<tr>
+<td><code>interpretation</code></td>
+<td>Text</td>
+<td>Qué implica (separado del hecho)</td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>Number</td>
+<td>0–100</td>
+</tr>
+<tr>
+<td><code>isActionable</code></td>
+<td>Boolean</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>3.3 <code>Hypothesis</code> (custom) — <strong>hipótesis de valor</strong> (objeto central del encargo)</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code></td>
+<td>Text</td>
+<td>«Margen de bebidas por hora servida»</td>
+</tr>
+<tr>
+<td><code>statement</code></td>
+<td>Text</td>
+<td><strong>Enunciado del problema en una frase</strong></td>
+</tr>
+<tr>
+<td><code>problemArea</code></td>
+<td>Select</td>
+<td><code>MARGEN</code>, <code>PROCESOS</code>, <code>CAPACIDAD</code>, <code>TECNOLOGIA</code>, <code>ORGANIZACION</code>, <code>DATOS</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>impactEstimate</code></td>
+<td>Currency</td>
+<td>Impacto económico estimado</td>
+</tr>
+<tr>
+<td><code>impactBasis</code></td>
+<td>Text</td>
+<td><strong>Base de la estimación</strong> (obligatorio: evita cifras inventadas)</td>
+</tr>
+<tr>
+<td><code>effortEstimate</code></td>
+<td>Select</td>
+<td><code>BAJO</code>, <code>MEDIO</code>, <code>ALTO</code></td>
+</tr>
+<tr>
+<td><code>confidence</code></td>
+<td>Number</td>
+<td>0–100</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>BORRADOR</code>, <code>VALIDADA</code>, <code>REFUTADA</code>, <code>DESCARTADA</code></td>
+</tr>
+<tr>
+<td><code>evidence</code></td>
+<td>Relation → Signal (N:M)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>company</code></td>
+<td>Relation → Company</td>
+<td></td>
+</tr>
+<tr>
+<td><code>opportunity</code></td>
+<td>Relation → Opportunity</td>
+<td></td>
+</tr>
+<tr>
+<td><code>serviceLine</code></td>
+<td>Select</td>
+<td></td>
+</tr>
+<tr>
+<td><code>validatedBy</code> / <code>validatedAt</code></td>
+<td>Text / Date</td>
+<td>Validación humana</td>
+</tr>
+<tr>
+<td><code>refutation</code></td>
+<td>Text</td>
+<td>Si fue refutada, <strong>por qué</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Regla dura:</strong> una <code>Hypothesis</code> sin <code>impactBasis</code> (base explícita de la estimación) <strong>no puede pasar a <code>VALIDADA</code></strong>. Sin esta regla, el motor produce cifras de valor sin fundamento y el diagnóstico pierde credibilidad ante el cliente.</p>
+</blockquote>
+<h3>3.4 <code>Relationship</code> (custom) — relación y vía de acceso</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fromPerson</code></td>
+<td>Relation → Person</td>
+<td></td>
+</tr>
+<tr>
+<td><code>toPerson</code></td>
+<td>Relation → Person</td>
+<td>O bien <code>toCompany</code></td>
+</tr>
+<tr>
+<td><code>toCompany</code></td>
+<td>Relation → Company</td>
+<td></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Select</td>
+<td><code>RECOMIENDA</code>, <code>INFLUYE_EN</code>, <code>TRABAJA_EN</code>, <code>ES_SOCIO_DE</code>, <code>CONOCE_A</code>, <code>INTRODUCE_A</code>, <code>OTRO</code></td>
+</tr>
+<tr>
+<td><code>direction</code></td>
+<td>Select</td>
+<td><code>OUTBOUND</code>, <code>INBOUND</code>, <code>MUTUAL</code></td>
+</tr>
+<tr>
+<td><code>strength</code></td>
+<td>Number</td>
+<td>0–5</td>
+</tr>
+<tr>
+<td><code>isActive</code></td>
+<td>Boolean</td>
+<td></td>
+</tr>
+<tr>
+<td><code>isReferralPath</code></td>
+<td>Boolean</td>
+<td><strong>Prescriptor</strong></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>Select</td>
+<td><code>PDL</code>, <code>LINKEDIN</code>, <code>MANUAL</code>, <code>CONTACTS</code>, <code>N8N</code>, <code>OTRO</code></td>
+</tr>
+<tr>
+<td><code>sourceUrl</code></td>
+<td>Text</td>
+<td>Evidencia</td>
+</tr>
+<tr>
+<td><code>lastVerifiedAt</code></td>
+<td>Date</td>
+<td>Las relaciones caducan</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>3.5 <code>AccessStrategy</code> (custom) — <strong>estrategia de acceso</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>opportunity</code></td>
+<td>Relation → Opportunity</td>
+<td></td>
+</tr>
+<tr>
+<td><code>channel</code></td>
+<td>Select</td>
+<td><code>EMAIL</code>, <code>LINKEDIN</code>, <code>TELEFONO</code>, <code>VISITA</code>, <code>REFERRAL</code>, <code>EVENTO</code>, <code>OTROS</code></td>
+</tr>
+<tr>
+<td><code>targetPerson</code></td>
+<td>Relation → Person</td>
+<td>A quién</td>
+</tr>
+<tr>
+<td><code>referrer</code></td>
+<td>Relation → Person</td>
+<td>Quién introduce</td>
+</tr>
+<tr>
+<td><code>angle</code></td>
+<td>Text</td>
+<td><strong>Argumento central</strong> (por qué nosotros, por qué ellos)</td>
+</tr>
+<tr>
+<td><code>valueProposition</code></td>
+<td>Text</td>
+<td>La frase de valor</td>
+</tr>
+<tr>
+<td><code>firstTouchDate</code></td>
+<td>Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>sequence</code></td>
+<td>JSON</td>
+<td>Cadencia de toques y canales</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>PROPUESTA</code>, <code>APROBADA</code>, <code>EN_CURSO</code>, <code>EJECUTADA</code>, <code>DESCARTADA</code></td>
+</tr>
+<tr>
+<td><code>approvedBy</code> / <code>approvedAt</code></td>
+<td>Text / Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>result</code></td>
+<td>Text</td>
+<td>Qué pasó</td>
+</tr>
+</tbody></table>
+<h3>3.6 <code>Proposal</code> (custom) — propuesta comercial</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>title</code>, <code>opportunity</code></td>
+<td>Text, Relation</td>
+<td></td>
+</tr>
+<tr>
+<td><code>version</code></td>
+<td>Number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>BORRADOR</code>, <code>EN_REVISION</code>, <code>APROBADA</code>, <code>ENVIADA</code>, <code>ACEPTADA</code>, <code>RECHAZADA</code>, <code>CADUCADA</code></td>
+</tr>
+<tr>
+<td><code>scope</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>amount</code> / <code>currency</code></td>
+<td>Currency / Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>timeline</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>assumptions</code></td>
+<td>Text</td>
+<td><strong>Supuestos explícitos</strong></td>
+</tr>
+<tr>
+<td><code>deliverables</code></td>
+<td>JSON</td>
+<td></td>
+</tr>
+<tr>
+<td><code>documentUrl</code></td>
+<td>Text</td>
+<td>PDF generado</td>
+</tr>
+<tr>
+<td><code>sentAt</code> / <code>sentBy</code></td>
+<td>Date / Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>approvedBy</code> / <code>approvedAt</code></td>
+<td>Text / Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>outcomeReason</code></td>
+<td>Text</td>
+<td>Si no se aceptó</td>
+</tr>
+</tbody></table>
+<h3>3.7 <code>Contract</code> (custom) — cliente y recurrencia</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>company</code></td>
+<td>Relation → Company</td>
+<td></td>
+</tr>
+<tr>
+<td><code>opportunity</code></td>
+<td>Relation → Opportunity</td>
+<td>Origen</td>
+</tr>
+<tr>
+<td><code>serviceLine</code></td>
+<td>Select</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>PROPUESTO</code>, <code>FIRMADO</code>, <code>EN_CURSO</code>, <code>COMPLETADO</code>, <code>RENOVADO</code>, <code>CANCELADO</code></td>
+</tr>
+<tr>
+<td><code>signedAt</code> / <code>startAt</code> / <code>endAt</code></td>
+<td>Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>recurringAmount</code> / <code>currency</code></td>
+<td>Currency / Text</td>
+<td><strong>MRR</strong></td>
+</tr>
+<tr>
+<td><code>billingCadence</code></td>
+<td>Select</td>
+<td><code>PUNTUAL</code>, <code>MENSUAL</code>, <code>TRIMESTRAL</code>, <code>ANUAL</code></td>
+</tr>
+<tr>
+<td><code>autoRenew</code></td>
+<td>Boolean</td>
+<td></td>
+</tr>
+<tr>
+<td><code>renewalNoticeDays</code></td>
+<td>Number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>marginPct</code></td>
+<td>Number</td>
+<td>Rentabilidad</td>
+</tr>
+<tr>
+<td><code>effortHoursMonthly</code></td>
+<td>Number</td>
+<td><strong>Dependencia del fundador</strong></td>
+</tr>
+<tr>
+<td><code>healthScore</code></td>
+<td>Number</td>
+<td>0–100</td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+</tbody></table>
+<h3>3.8 <code>Engagement</code> (custom) — entrega y resultados</h3>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Tipo</th>
+<th>Notas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>contract</code></td>
+<td>Relation → Contract</td>
+<td></td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>Select</td>
+<td><code>PLANIFICADO</code>, <code>EN_CURSO</code>, <code>ENTREGADO</code>, <code>ACEPTADO</code></td>
+</tr>
+<tr>
+<td><code>kpiTarget</code></td>
+<td>Text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>kpiActual</code></td>
+<td>Text</td>
+<td><strong>Resultado real</strong></td>
+</tr>
+<tr>
+<td><code>hoursSpent</code></td>
+<td>Number</td>
+<td></td>
+</tr>
+<tr>
+<td><code>startedAt</code> / <code>endedAt</code></td>
+<td>Date</td>
+<td></td>
+</tr>
+<tr>
+<td><code>nextRenewalDate</code></td>
+<td>Date</td>
+<td></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>4. Pipeline: definición de las 9 etapas</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Etapa</th>
+<th>Entrada</th>
+<th>Salida</th>
+<th>SLA</th>
+<th>Probabilidad típica</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><strong>DETECTADA</strong></td>
+<td>Señal o input de mercado</td>
+<td>Hay <code>Company</code> con sector y tamaño</td>
+<td>3 d</td>
+<td>5 %</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>INVESTIGADA</strong></td>
+<td>Dossier de investigación</td>
+<td><code>researchStatus = COMPLETA</code> + ≥1 <code>Signal</code></td>
+<td>5 d</td>
+<td>10 %</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>CUALIFICADA</strong></td>
+<td>Encaje evaluado</td>
+<td><code>score</code> calculado + ≥1 <code>Hypothesis</code></td>
+<td>3 d</td>
+<td>20 %</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>ACCESO IDENTIFICADO</strong></td>
+<td>Estrategia + canal</td>
+<td><code>AccessStrategy</code> aprobada + ≥1 <code>Person</code> con <code>role</code></td>
+<td>5 d</td>
+<td>30 %</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>CONTACTADA</strong></td>
+<td>Aprobación de comunicación</td>
+<td>1º contacto registrado</td>
+<td>2 d</td>
+<td>35 %</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>CONVERSACIÓN ACTIVA</strong></td>
+<td>Respuesta</td>
+<td><code>Note</code> tipo RESPUESTA + <code>nextAction</code></td>
+<td>14 d</td>
+<td>50 %</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>REUNIÓN</strong></td>
+<td>Reunión agendada</td>
+<td>Acta + <code>Hypothesis</code> refinada</td>
+<td>14 d</td>
+<td>65 %</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>PROPUESTA</strong></td>
+<td><code>Proposal</code> enviada</td>
+<td>Propuesta enviada + <code>amount</code></td>
+<td>21 d</td>
+<td>75 %</td>
+</tr>
+<tr>
+<td>9</td>
+<td><strong>CLIENTE</strong></td>
+<td><code>Contract</code> firmado</td>
+<td><code>Contract</code> en <code>FIRMADO</code> con <code>recurringAmount</code></td>
+<td>—</td>
+<td>100 %</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Estados no destructivos:</strong> <code>ARCHIVED</code> no es una etapa. Una oportunidad descartada pasa a <code>archivedAt</code> + <code>lostReason</code>/<code>blockedReason</code> + <code>learning</code> + <code>reactivable = true</code>, y <strong>permanece consultable</strong>. Se reactiva con <code>reopenedCount++</code> y motivo.</p>
+<p>💡 <strong>Tiempo en etapa:</strong> <code>stageEnteredAt</code> se actualiza al cambiar <code>stage</code>; el histórico se obtiene de <code>record change logs</code> (disponible en todos los planes).</p>
+</blockquote>
+<hr>
+<h2>5. Fórmula de scoring (propuesta inicial — a calibrar en Fase 3)</h2>
+<pre><code>score = round(
+    potencial   × 0,35      # tamaño × ticket medio esperado por línea de servicio
+  + encaje      × 0,30      # ajuste al perfil FOODAY + evidencia de señales
+  + acceso      × 0,20      # existe vía concreta (persona + canal + argumento)
+  + probabilidad× 0,15      # señales de intención × multicanal
+)
+</code></pre>
+<p>Escala 0–100 en cada factor. <code>scoreBreakdown</code> guarda los 4 factores y sus pesos <strong>con la fecha y la versión de la fórmula</strong> (<code>scoringVersion</code>), para poder reordenar el pipeline histórico cuando la fórmula cambie.</p>
+<blockquote>
+<p>🟡 <strong>SUPUESTO:</strong> los pesos son un punto de partida razonable, <strong>no datos</strong>. La calibración real exige ≥20 oportunidades con resultado conocido (§11 del encargo). Hasta entonces, <code>scoringVersion = v0</code> y los pesos son provisionales.</p>
+</blockquote>
+<hr>
+<h2>6. Identidad, deduplicación y trazabilidad de datos</h2>
+<h3>6.1 Claves de deduplicación</h3>
+<table>
+<thead>
+<tr>
+<th>Entidad</th>
+<th>Clave primaria</th>
+<th>Normalización</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Company</td>
+<td><code>domainName</code> (principal)</td>
+<td>lowercase, sin <code>www.</code>, sin protocol; si falta → NIF/CIF → razón social normalizada (sin acentos, sin sufijo societario)</td>
+</tr>
+<tr>
+<td>Person</td>
+<td><code>email</code> (principal)</td>
+<td>lowercase; si falta → <code>linkedinUrl</code> → <code>fullName</code> + <code>company</code></td>
+</tr>
+<tr>
+<td>Opportunity</td>
+<td><code>company</code> + <code>serviceLine</code> + <code>source</code></td>
+<td>evita duplicar la misma oportunidad detectada por dos vías</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>RIESGO — duplicados:</strong> la app <code>people-data-labs</code> hace <em>matching</em> con umbrales de probabilidad y <strong>escribe campos en el registro que coincide</strong>. Sin <code>duplicateOf</code> y sin umbrales, una misma empresa puede aparecer 3 veces con 3 conjuntos de contactos. <strong>Regla: el enriquecimiento nunca crea una <code>Company</code>; sólo la rellena.</strong> Si PDL no encuentra match, se registra <code>enrichmentStatus = SIN_MATCH</code> y <strong>no se cobra</strong> (verificado en la documentación de la app).</p>
+</blockquote>
+<h3>6.2 <code>provenance</code> (JSON en cada entidad principal)</h3>
+<pre><code class="language-json">{
+  &quot;sources&quot;: [
+    { &quot;type&quot;: &quot;EXA&quot;, &quot;ref&quot;: &quot;https://exa.ai/...&quot;, &quot;retrievedAt&quot;: &quot;2026-12-07T09:00:00Z&quot;, &quot;fields&quot;: [&quot;sector&quot;,&quot;companySize&quot;] },
+    { &quot;type&quot;: &quot;PDL&quot;, &quot;ref&quot;: &quot;pd-company-xxxx&quot;, &quot;retrievedAt&quot;: &quot;2026-12-07T09:05:00Z&quot;, &quot;fields&quot;: [&quot;employeeCount&quot;] },
+    { &quot;type&quot;: &quot;MANUAL&quot;, &quot;ref&quot;: &quot;llamada 2026-11-30&quot;, &quot;retrievedAt&quot;: &quot;2026-11-30T12:00:00Z&quot;, &quot;fields&quot;: [&quot;city&quot;] }
+  ],
+  &quot;confidence&quot;: 62,
+  &quot;lastReviewedAt&quot;: &quot;2026-12-07T09:10:00Z&quot;,
+  &quot;reviewedBy&quot;: &quot;david&quot;
+}
+</code></pre>
+<blockquote>
+<p>💡 <strong>Por qué es obligatorio:</strong> sin <code>provenance</code>, una investigación de empresa se vuelve inauditable y no se puede responder «¿de dónde sale este dato?». Con <code>provenance</code>, <code>BUSINESS RESEARCHER</code> puede declarar <strong>qué es hecho verificado y qué es inferencia</strong> — que es exactamente lo que exige el encargo («recopilar información contrastada»).</p>
+</blockquote>
+<hr>
+<h2>7. Clasificación de datos (RGPD/LSSI)</h2>
+<table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>Ejemplos</th>
+<th>Tratamiento</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Público</strong></td>
+<td>Nombre comercial, sector, tamaño, web</td>
+<td>Uso libre; procede de fuente pública (Exa, PDL, registro oficial)</td>
+</tr>
+<tr>
+<td><strong>Personal</strong></td>
+<td>Nombre, email, cargo, teléfono</td>
+<td>Base legal: interés legítimo (B2B) o contrato; <strong>interés legítimo requiere平衡 test</strong> y registro de la actividad de prospectión</td>
+</tr>
+<tr>
+<td><strong>Sensible</strong></td>
+<td>Salud,Iceto, orientaciones, beliefs, militancia, datos financieros personales</td>
+<td><strong>Prohibido</strong> usar para prospección. Añadir blacklist de tipos de campo y regla en <code>QUALIFICATION AGENT</code></td>
+</tr>
+<tr>
+<td><strong>Sobresuscripción</strong></td>
+<td>Lista de supresión (opt-out), <code>contactable = false</code></td>
+<td><strong>Nunca contactar.</strong> Sincronizar con la lista de supresión</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Regla dura:</strong> <code>contactable = false</code> + <code>suppressionReason</code> es la <strong>única</strong> lista de supresión de referencia, y debe ser respected por <strong>todos</strong> los agentes y workflows. Se propone además una <code>Task</code>/tabla de supresión en Git como réplica, por si n8n pierde contexto.</p>
+</blockquote>
+<hr>
+<h2>8. Índices y filtros que necesita la UI</h2>
+<table>
+<thead>
+<tr>
+<th>Vista</th>
+<th>Filtros</th>
+<th>Orden</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Business Overview</strong> (dashboard)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Pipeline</strong> (Kanban)</td>
+<td><code>stage</code>, <code>priority</code>, <code>serviceLine</code>, <code>city</code>, <code>sector</code>, <code>nextActionDate</code>, <code>reviewDate</code>, <code>blockedReason</code></td>
+<td>por <code>score</code> desc</td>
+</tr>
+<tr>
+<td><strong>Daily Actions</strong></td>
+<td><code>nextActionDate ≤ hoy</code>, <code>statusDetail = PENDIENTE</code>, <code>type = APROBACION</code></td>
+<td>por <code>nextActionDate</code> asc, luego <code>priority</code></td>
+</tr>
+<tr>
+<td><strong>Companies</strong> (tabla)</td>
+<td><code>sector</code>, <code>companySize</code>, <code>city</code>, <code>foodayTier</code>, <code>researchStatus</code>, <code>isCustomer</code></td>
+<td>por <code>foodayScore</code> desc</td>
+</tr>
+<tr>
+<td><strong>Personas</strong></td>
+<td><code>role</code>, <code>isDecisionMaker</code>, <code>isReferral</code>, <code>contactable</code></td>
+<td>por <code>influence</code> desc</td>
+</tr>
+<tr>
+<td><strong>Relaciones</strong></td>
+<td><code>isReferralPath</code>, <code>strength</code>, <code>lastVerifiedAt</code></td>
+<td>por <code>strength</code> desc</td>
+</tr>
+<tr>
+<td><strong>Clientes</strong></td>
+<td><code>isCustomer</code>, <code>contract.status</code>, <code>healthScore</code>, <code>autoRenew</code></td>
+<td>por <code>recurringAmount</code> desc</td>
+</tr>
+<tr>
+<td><strong>Oportunidades a reactivar</strong></td>
+<td><code>reactivable = true</code>, <code>archivedAt != null</code>, <code>reviewDate ≤ hoy</code></td>
+<td>por <code>reviewDate</code> asc</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. Cálculo de los indicadores de negocio (B1–B9)</h2>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Cálculo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empresas detectadas</td>
+<td><code>COUNT(Company)</code> con <code>createdAt</code> en el periodo</td>
+</tr>
+<tr>
+<td>Oportunidades cualificadas</td>
+<td><code>COUNT(Opportunity)</code> con <code>stage</code> ≥ <code>CUALIFICADA</code></td>
+</tr>
+<tr>
+<td>Conversaciones activas</td>
+<td><code>COUNT(Opportunity)</code> con <code>stage = CONVERSACIÓN ACTIVA</code></td>
+</tr>
+<tr>
+<td>Reuniones</td>
+<td><code>COUNT(Proposal)</code>… no: <code>COUNT(Task/Note type=ACTA_REUNIÓN)</code></td>
+</tr>
+<tr>
+<td>Propuestas</td>
+<td><code>COUNT(Proposal)</code> con <code>status = ENVIADA</code></td>
+</tr>
+<tr>
+<td>Clientes</td>
+<td><code>COUNT(Contract)</code> con <code>status ∈ {FIRMADO, EN_CURSO}</code></td>
+</tr>
+<tr>
+<td><strong>Ingresos recurrentes</strong></td>
+<td><code>SUM(Contract.recurringAmount)</code> de contratos <code>EN_CURSO</code> (MRR)</td>
+</tr>
+<tr>
+<td>Evolución del pipeline</td>
+<td>Conteo por <code>stage</code> por mes (<code>stageEnteredAt</code>)</td>
+</tr>
+<tr>
+<td><strong>Dependencia del fundador</strong></td>
+<td><code>SUM(Contract.effortHoursMonthly)</code> — <strong>debe bajar</strong></td>
+</tr>
+<tr>
+<td><strong>Rentabilidad por cliente</strong></td>
+<td><code>Contract.recurringAmount</code> vs <code>effortHoursMonthly × coste/hora</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Señal de alarma que el sistema debe elevar:</strong> si <code>ingresos recurrentes</code> crece y <code>dependencia del fundador</code> no baja, el modelo no escala. Es el indicador que la sección 7 del encargo pide monitorizar.</p>
+</blockquote>
+<hr>
+<h2>10. Qué NO se modela (y por qué)</h2>
+<table>
+<thead>
+<tr>
+<th>No se modela</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Una entidad <code>Pipeline</code> u <code>OpportunityStage</code> complexa con reglas de transición</td>
+<td>Un <code>Select</code> + un objeto <code>Stage</code> parametrado bastan; las reglas están en la app, no en el esquema</td>
+</tr>
+<tr>
+<td>Un <code>Product</code>/<code>PriceBook</code></td>
+<td>La línea de servicio es un <code>Select</code>; el catálogo real de FOODAY aún no está definido (§D-02 de <code>01</code>)</td>
+</tr>
+<tr>
+<td>Un <code>Invoice</code></td>
+<td>La facturación no está en el alcance de las fases 0–4; el <code>Contract</code> cubre recurrencia</td>
+</tr>
+<tr>
+<td>Un <code>KnowledgeBase</code> propio</td>
+<td>Reutilizar <code>[REPO-PRIVADO]/knowledge</code> y las skills</td>
+</tr>
+<tr>
+<td>Un <code>Activity</code> genérico</td>
+<td><code>Note</code> + <code>Task</code> + <code>Proposal</code> cubren el registro; una entidad genérica añadiría ambigüedad</td>
+</tr>
+<tr>
+<td>Campos de «último contacto» calculados por nosotros</td>
+<td>La app <code>last-contact</code> los mantiene (verificada) — no duplicar</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>11. Plan de creación del esquema (Fase 1)</h2>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Acción</th>
+<th>Mecanismo</th>
+<th>Verificación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>Definir el esquema en un fichero declarativo versionado (<code>schema/objects/*.ts</code>)</td>
+<td>Git</td>
+<td>Revisión humana</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>twenty app init fooday</code> + <code>defineObject</code> por cada custom object</td>
+<td><code>twenty-sdk</code></td>
+<td><code>twenty app sync</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Crear campos en core (<code>Company</code>, <code>Person</code>, <code>Opportunity</code>, <code>Task</code>, <code>Note</code>) vía <strong>Metadata API</strong></td>
+<td><code>POST /rest/metadata/fields</code></td>
+<td><code>GET /rest/metadata/objects</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sembrar <code>Stage</code> con las 9 etapas y sus criterios</td>
+<td>API</td>
+<td>Listar y comparar con <code>04</code> §4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Crear vistas (Kanban del pipeline, tabla de Companies, calendario de reuniones)</td>
+<td>UI o API</td>
+<td>Captura + verificación de filtros</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>Prueba de contrato</strong>: crear → leer → actualizar → webhook recibido → borrar en staging</td>
+<td>Script de test</td>
+<td>Log del test</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Documentar el esquema en <code>docs/business-engine/06_DATA_MODEL.md</code> (este documento)</td>
+<td>Git</td>
+<td>Diff revisable</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Regla:</strong> el esquema <strong>nunca</strong> se edita a mano en la UI sin actualizar el fichero declarativo. La UI es un <em>visor</em>; Git es el <em>origen</em>. Si no, el Metadata API deja de ser una fuente de verdad y aparece la deriva.</p>
+</blockquote>
+<hr>
+<h2>12. Estado real del esquema (2026-12-07) — verificado</h2>
+<blockquote>
+<p>✅ <strong>HECHO:</strong> el esquema ya está <strong>declarado y compilado</strong> en la app de Twenty (<code>apps/fooday</code>). No está sincronizado a ningún workspace todavía (falta la decisión D-01 y la conexión).</p>
+</blockquote>
+<h3>12.1 Manifiesto construido</h3>
+<table>
+<thead>
+<tr>
+<th>Entidad</th>
+<th>Cantidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Objetos custom</td>
+<td><strong>8</strong> (stage, signal, hypothesis, relationship, access-strategy, proposal, contract, engagement)</td>
+</tr>
+<tr>
+<td>Campos</td>
+<td><strong>190</strong></td>
+</tr>
+<tr>
+<td>Vistas</td>
+<td>16</td>
+</tr>
+<tr>
+<td>Elementos de navegación</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Layouts de página</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Roles / functions / front components</td>
+<td>1 / 1 / 1</td>
+</tr>
+<tr>
+<td><strong>Diagnósticos del build</strong></td>
+<td><strong>0</strong> ✅</td>
+</tr>
+</tbody></table>
+<h3>12.2 Cobertura del plan</h3>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Campos</th>
+<th>Cobertos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Company</code></td>
+<td>19</td>
+<td>19/19</td>
+</tr>
+<tr>
+<td><code>Person</code></td>
+<td>15</td>
+<td>15/15</td>
+</tr>
+<tr>
+<td><code>Opportunity</code></td>
+<td>22</td>
+<td>22/22</td>
+</tr>
+<tr>
+<td><code>Task</code></td>
+<td>6</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td><code>Note</code></td>
+<td>6</td>
+<td>6/6</td>
+</tr>
+<tr>
+<td>Objetos custom</td>
+<td>106</td>
+<td>106/106</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>154</strong></td>
+<td><strong>154/154</strong> ✅</td>
+</tr>
+</tbody></table>
+<h3>12.3 Relaciones (22 relaciones, 44 campos)</h3>
+<table>
+<thead>
+<tr>
+<th>Relación</th>
+<th>Lado padre (ONE_TO_MANY)</th>
+<th>Lado hijo (MANY_TO_ONE)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empresa ↔ Señal</td>
+<td><code>Company.signals</code></td>
+<td><code>Signal.company</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Señal</td>
+<td><code>Opportunity.signals</code></td>
+<td><code>Signal.opportunity</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Hipótesis</td>
+<td><code>Company.hypotheses</code></td>
+<td><code>Hypothesis.company</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Hipótesis</td>
+<td><code>Opportunity.hypotheses</code></td>
+<td><code>Hypothesis.opportunity</code></td>
+</tr>
+<tr>
+<td>Señal ↔ Hipótesis</td>
+<td><code>Signal.hypotheses</code></td>
+<td><code>Hypothesis.evidence</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Relación (origen)</td>
+<td><code>Person.relationshipsFrom</code></td>
+<td><code>Relationship.fromPerson</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Relación (destino)</td>
+<td><code>Person.relationshipsTo</code></td>
+<td><code>Relationship.toPerson</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Relación</td>
+<td><code>Company.relationships</code></td>
+<td><code>Relationship.toCompany</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Estrategia</td>
+<td><code>Opportunity.accessStrategies</code></td>
+<td><code>AccessStrategy.opportunity</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Estrategia (objetivo)</td>
+<td><code>Person.accessStrategiesAsTarget</code></td>
+<td><code>AccessStrategy.targetPerson</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Estrategia (prescriptor)</td>
+<td><code>Person.accessStrategiesAsReferrer</code></td>
+<td><code>AccessStrategy.referrer</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Propuesta</td>
+<td><code>Opportunity.proposals</code></td>
+<td><code>Proposal.opportunity</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Contrato</td>
+<td><code>Company.contracts</code></td>
+<td><code>Contract.company</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Contrato</td>
+<td><code>Opportunity.contracts</code></td>
+<td><code>Contract.opportunity</code></td>
+</tr>
+<tr>
+<td>Contrato ↔ Entrega</td>
+<td><code>Contract.engagements</code></td>
+<td><code>Engagement.contract</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Oportunidad derivada</td>
+<td><code>Person.referredOpportunities</code></td>
+<td><code>Opportunity.referredBy</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Tarea</td>
+<td><code>Company.relatedTasks</code></td>
+<td><code>Task.relatedCompany</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Tarea</td>
+<td><code>Opportunity.relatedTasks</code></td>
+<td><code>Task.relatedOpportunity</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Nota</td>
+<td><code>Company.relatedNotes</code></td>
+<td><code>Note.relatedCompany</code></td>
+</tr>
+<tr>
+<td>Oportunidad ↔ Nota</td>
+<td><code>Opportunity.relatedNotes</code></td>
+<td><code>Note.relatedOpportunity</code></td>
+</tr>
+<tr>
+<td>Persona ↔ Nota</td>
+<td><code>Person.relatedNotes</code></td>
+<td><code>Note.relatedPerson</code></td>
+</tr>
+<tr>
+<td>Empresa ↔ Empresa (duplicados)</td>
+<td><code>Company.duplicates</code></td>
+<td><code>Company.duplicateOf</code></td>
+</tr>
+</tbody></table>
+<h3>12.4 Limitaciones del SDK descubiertas durante la implementación</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitación</th>
+<th>Consecuencia</th>
+<th>Solución aplicada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1</td>
+<td><code>twenty app add field</code> deriva el <strong>nombre de fichero del nombre del campo</strong></td>
+<td>Dos objetos con el mismo nombre de campo chocan (<code>approvedBy</code> en Opportunity y Proposal)</td>
+<td><code>scripts/schema-fields-collisions.mjs</code>: genera el fichero con prefijo de objeto y UUID propio, conservando el <code>name</code> del campo</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>El CLI publica las definiciones con <strong><code>fs.link()</code> (enlace duro)</strong></td>
+<td>Android lo rechaza con EACCES → el comando falla tras escribir los ficheros</td>
+<td><code>scripts/fs-link-shim.cjs</code>: degrada <code>link()</code> a <code>copyFile()</code>. Inocuo en Linux</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>El lado inverso de una relación (ONE_TO_MANY) <strong>no lo crea el CLI</strong></td>
+<td>Hay que escribirlo a mano, incluso sobre <code>Company</code></td>
+<td><code>scripts/schema-relations.mjs</code> escribe los dos lados con sus identificadores mutuos</td>
+</tr>
+<tr>
+<td>L4</td>
+<td><code>getSystemRelationFieldUniversalIdentifier</code> es <strong>determinista por par de objetos</strong></td>
+<td>Dos relaciones entre el mismo par colisionan (person ↔ accessStrategy)</td>
+<td>Se usa <code>randomUUID()</code> como hace el CLI oficial; el identificador de sistema queda reservado a las relaciones nativas de Twenty</td>
+</tr>
+<tr>
+<td>L5</td>
+<td><code>defineField</code> de un objeto <strong>core</strong> necesita su UUID</td>
+<td>Sin conexión no se podría</td>
+<td>El SDK exporta <code>STANDARD_OBJECT</code> con UUID estables → <strong>se declaran offline</strong></td>
+</tr>
+</tbody></table>
+<h3>12.5 Reproducibilidad</h3>
+<pre><code class="language-bash"># 1) App (una vez)
+cd apps/fooday &amp;&amp; yarn install
+
+# 2) Esquema completo, reproducible
+scripts/schema-fields.sh 4          # campos sin colisión, vía CLI oficial
+node scripts/schema-fields-collisions.mjs   # campos con colisión de nombre
+node scripts/schema-relations.mjs           # relaciones (ambos lados)
+
+# 3) Verificación
+cd apps/fooday &amp;&amp; yarn typecheck &amp;&amp; yarn twenty app build
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Regla:</strong> el esquema <strong>nunca</strong> se edita a mano en la UI sin actualizar los scripts. Git es el origen; la UI es un visor.</p>
+</blockquote>
+<h3>12.6 Pendiente para el sincronismo (requiere D-01)</h3>
+<table>
+<thead>
+<tr>
+<th>Paso</th>
+<th>Comando</th>
+<th>Bloqueo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>twenty auth login --url &lt;workspace&gt; --name dev</code></td>
+<td><strong>D-01</strong> + cuenta</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>twenty app apply --create</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Sembrar los 9 valores de <code>Opportunity.stage</code> (nativo)</td>
+<td>⚠️ un <code>Select</code> nativo se configura en el workspace; el objeto <code>Stage</code> app se enlaza por <code>stageKey</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>twenty app apply</code> tras cada cambio</td>
+<td>—</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Verificar con <code>twenty metadata</code> y <code>twenty api</code></td>
+<td>—</td>
+</tr>
+</tbody></table>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

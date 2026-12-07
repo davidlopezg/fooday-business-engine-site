@@ -9,7 +9,7 @@
   <h1>Visión del proyecto</h1>
   <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
 </header>
-<nav><a href="index.html">Inicio</a><a href="vision.html" class="here">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<nav><a href="index.html">Inicio</a><a href="vision.html" class="here">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="modelo.html">Modelo de datos</a><a href="criterios.html">Criterios de aceptación</a><a href="esquema.html">Esquema</a></nav>
 <h1>01 · Visión del Proyecto</h1>
 <blockquote>
 <p><strong>Proyecto:</strong> FOODAY Business Engine
@@ -192,7 +192,7 @@
 </tbody></table>
 <blockquote>
 <p>💡 <strong>RECOMENDACIÓN:</strong> un panel que compare ambos y <strong>avise cuando el progreso técnico sube y el comercial no</strong>. Es la métrica que evita construir un CRM perfecto con cero clientes.</p>
-<p>⚠️ <strong>RIESGO identificado en la auditoría:</strong> el ecosistema actual (<code>fooday-intelligence-core</code>) muestra un progreso técnico muy alto —67 agentes, 44 skills, 36 áreas documentales, 123 workflows n8n— y <strong>ningún dato que vincule esa capacidad conpipeline comercial</strong>. Es exactamente el patrón que este sistema debe evitar repetir.</p>
+<p>⚠️ <strong>RIESGO identificado en la auditoría:</strong> el ecosistema actual (<code>[REPO-PRIVADO]</code>) muestra un progreso técnico muy alto —67 agentes, 44 skills, 36 áreas documentales, 123 workflows n8n— y <strong>ningún dato que vincule esa capacidad conpipeline comercial</strong>. Es exactamente el patrón que este sistema debe evitar repetir.</p>
 </blockquote>
 <hr>
 <h2>4. Experiencia de usuario requerida</h2>
@@ -244,7 +244,7 @@
 </tr>
 <tr>
 <td>Componentes modulares</td>
-<td>✅ n8n ya tiene arquitectura modular (<code>lib/</code> + <code>agents/</code> + <code>skills/</code>); <code>fooday-productivity</code> tiene <code>src/lib/</code> separado de <code>src/app/</code></td>
+<td>✅ n8n ya tiene arquitectura modular (<code>lib/</code> + <code>agents/</code> + <code>skills/</code>); <code>[REPO-PRIVADO]</code> tiene <code>src/lib/</code> separado de <code>src/app/</code></td>
 </tr>
 <tr>
 <td>Evitar dependencias innecesarias</td>
@@ -264,7 +264,7 @@
 </tr>
 <tr>
 <td>Trazabilidad de las acciones de los agentes</td>
-<td>✅ Patrón ya implementado en <code>fooday-n8n</code> (<code>logs/agent_runs/*.jsonl</code>, dry-run + hash de plan + aprobación)</td>
+<td>✅ Patrón ya implementado en <code>[REPO-PRIVADO]</code> (<code>logs/agent_runs/*.jsonl</code>, dry-run + hash de plan + aprobación)</td>
 </tr>
 <tr>
 <td>Aprobación humana para comunicación externa</td>
@@ -288,10 +288,10 @@
 <ul>
 <li>Sustituir a n8n como plataforma general de automatización personal.</li>
 <li>Migrar Odoo (proyecto <code>migracion-odoo</code>, bloqueado y con contrato de no tocar).</li>
-<li>Rediseñar <code>fooday-productivity</code> (es un sistema personal de productividad, no un CRM).</li>
+<li>Rediseñar <code>[REPO-PRIVADO]</code> (es un sistema personal de productividad, no un CRM).</li>
 <li>Construir un CRM propio, un framework de agentes propio o una base de datos nueva.</li>
 <li>Automatizar salidas a Internet a escala.</li>
-<li>Reconstruir <code>fooday-shell</code>, <code>gogcli</code> o <code>browser-use</code> (ya existen y funcionan).</li>
+<li>Reconstruir <code>fooday-shell</code>, <code>[REPO-PRIVADO]</code> o <code>browser-use</code> (ya existen y funcionan).</li>
 </ul>
 <hr>
 <h2>7. Criterio de éxito de la Fase 0 (esta auditoría)</h2>

@@ -9,7 +9,7 @@
   <h1>Evaluación del CRM</h1>
   <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
 </header>
-<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html" class="here">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html" class="here">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="modelo.html">Modelo de datos</a><a href="criterios.html">Criterios de aceptación</a><a href="esquema.html">Esquema</a></nav>
 <h1>04 · Evaluación del CRM</h1>
 <blockquote>
 <p><strong>Fecha:</strong> 2026-12-07
@@ -86,7 +86,7 @@
 <tr>
 <td><strong>Pro (Cloud)</strong></td>
 <td><strong>9 $/usuario/mes</strong></td>
-<td>Todo menos Premium (roles custom, permisos por fila, SSO). AI personal ~100 tareas/semana/miembro. 1 crédito de workspace ≈ 10.000 pasos de workflow. <strong>50 llamadas API/min</strong>. Objetos/campos/vistas ilimitados. Apps ilimitadas. MCP. Webhooks. 2FA</td>
+<td>Todo menos Premium (roles custom, permisos por fila, SSO). AI personal ~100 tareas/semana/miembro. 1 crédito de workspace ≈ 10.000 pasos de workflow. <strong>100 llamadas API/min</strong> (tabla de precios: 50 en Pro / 100 en Org; la documentación de API indica 100 por workspace). Objetos/campos/vistas ilimitados. Apps ilimitadas. MCP. Webhooks. 2FA</td>
 </tr>
 <tr>
 <td><strong>Organization (Cloud)</strong></td>
@@ -290,12 +290,12 @@ Vistas: <strong>Tabla, Kanban, Calendario</strong> ⇒ ✅ <strong>el pipeline K
 </tr>
 <tr>
 <td>Límite</td>
-<td><strong>50 req/min (Pro)</strong> · 100 (Org) · custom (Enterprise)</td>
+<td><strong>100 req/min por workspace</strong> (la tabla de precios indica 50/min en Pro Cloud y 100/min en Organization; la documentación de API indica 100/min por workspace). En self-hosted, configurable con <code>API_RATE_LIMITING_*</code></td>
 </tr>
 </tbody></table>
 <blockquote>
 <p>💡 <strong>Metadata API = la clave para «no duplicar»</strong>: cualquier esquema que necesitemos (hipótesis, relaciones, estrategias de acceso) se crea <strong>en Twenty</strong>, versionado en Git vía apps, sin escribir migraciones a mano.</p>
-<p>⚠️ <strong>RIESGO — rate limit:</strong> 50 req/min es holgado para nuestro volumen, pero <strong>las cargas iniciales (20 empresas, 200 personas) deben ir en batch o vía webhook push (n8n escribe, no extrae)</strong>.</p>
+<p>⚠️ <strong>RIESGO — rate limit:</strong> 100 req/min es holgado para nuestro volumen, pero <strong>las cargas iniciales (20 empresas, 200 personas) deben ir en batch o vía webhook push (n8n escribe, no extrae)</strong>.</p>
 </blockquote>
 <h3>2.6 Webhooks — ✅ verificado</h3>
 <ul>
@@ -385,7 +385,7 @@ Vistas: <strong>Tabla, Kanban, Calendario</strong> ⇒ ✅ <strong>el pipeline K
 <li><strong>Pi por MCP</strong> para el trabajo interactivo del fundador.</li>
 <li><strong>n8n</strong> para email real, jobs externos, integraciones de terceros y <strong>registro de auditoría en Git</strong>.</li>
 </ul>
-<p>⚠️ <strong>RIESGO:</strong> skills y agents de apps están <strong>en alfa</strong> ⇒ n8n + <code>fooday-n8n</code> siguen siendo plan B y registro de auditoría. <strong>No apostar el ingreso a features alfa.</strong></p>
+<p>⚠️ <strong>RIESGO:</strong> skills y agents de apps están <strong>en alfa</strong> ⇒ n8n + <code>[REPO-PRIVADO]</code> siguen siendo plan B y registro de auditoría. <strong>No apostar el ingreso a features alfa.</strong></p>
 </blockquote>
 <h3>2.9 Apps del marketplace ya disponibles — ✅ verificado (<code>packages/twenty-apps/public</code>)</h3>
 <table>
@@ -476,9 +476,9 @@ Vistas: <strong>Tabla, Kanban, Calendario</strong> ⇒ ✅ <strong>el pipeline K
 </tr>
 <tr>
 <td>L4</td>
-<td>50 req/min en Pro Cloud</td>
+<td>100 req/min por workspace (50/min en Pro Cloud)</td>
 <td>Riesgo en carga</td>
-<td>Batch + webhook push</td>
+<td>Batch (<code>POST /rest/batch/{objects}</code>, hasta 200 registros) + webhook push</td>
 </tr>
 <tr>
 <td>L5</td>
@@ -1033,7 +1033,7 @@ Vistas: <strong>Tabla, Kanban, Calendario</strong> ⇒ ✅ <strong>el pipeline K
 <ul>
 <li>La <strong>app FOODAY</strong> (paquete TS): scoring, qualifying, detección de señales, skills operativas y los front components de <em>Daily Actions</em> y <em>Development Status</em>.</li>
 <li>El <strong>connector n8n ↔ Twenty</strong> (API/webhooks + snapshot en Git).</li>
-<li>La <strong>biblioteca de prompts y conocimiento</strong> (reutilizando <code>fooday-intelligence-core/knowledge</code> y <code>agents</code>), versionada y publicada como <em>skills</em> de la app.</li>
+<li>La <strong>biblioteca de prompts y conocimiento</strong> (reutilizando <code>[REPO-PRIVADO]/knowledge</code> y <code>agents</code>), versionada y publicada como <em>skills</em> de la app.</li>
 </ul>
 <p><strong>¿Adaptar otro proyecto?</strong> — <strong>Appwrite: no.</strong> <strong>Odoo CRM: no como CRM comercial</strong> (sí como ERP del cliente). <strong>EspoCRM: plan B</strong>, no núcleo.</p>
 <p><strong>⚠️ Condición de reversibilidad:</strong> la decisión se somete a revisión al final de la Fase 2. Si tras 20 empresas investigadas el pipeline no produce ≥10 oportunidades cualificadas, el problema es el <strong>segmento o la propuesta comercial</strong>, no el CRM. Ese es el punto de control que evita que este proyecto se convierta en 12 meses de infraestructura.</p>

@@ -9,7 +9,7 @@
   <h1>Inicio</h1>
   <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
 </header>
-<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="modelo.html">Modelo de datos</a><a href="criterios.html">Criterios de aceptación</a><a href="esquema.html">Esquema</a></nav>
 <h1>FOODAY Business Engine</h1>
 <p>Motor comercial de FOODAY: investigar empresas, detectar su problema, encontrar
 la vía de acceso, gestionar el pipeline y cerrar clientes.</p>
@@ -28,7 +28,15 @@ la vía de acceso, gestionar el pipeline y cerrar clientes.</p>
 </thead>
 <tbody><tr>
 <td><code>docs/business-engine/</code></td>
-<td><strong>Auditoría de Fase 0</strong> (10 documentos). Empezar por <code>01_PROJECT_VISION.md</code> y <code>04_CRM_EVALUATION.md</code></td>
+<td><strong>Auditoría de Fase 0</strong> (11 documentos). Empezar por <code>01_PROJECT_VISION.md</code> y <code>04_CRM_EVALUATION.md</code></td>
+</tr>
+<tr>
+<td><code>workflows/</code></td>
+<td>Workflows n8n versionados en Git (fuente de verdad)</td>
+</tr>
+<tr>
+<td><code>docs-site/</code></td>
+<td>Generador del sitio público de documentación</td>
 </tr>
 <tr>
 <td><code>apps/fooday/</code></td>
@@ -152,6 +160,10 @@ node scripts/schema-relations.mjs              # relaciones (ambos lados)
 <td><code>10_RISKS_AND_COSTS.md</code></td>
 <td>Riesgos, marco legal, costes y decisiones pendientes</td>
 </tr>
+<tr>
+<td><code>11_N8N_INTEGRATION.md</code></td>
+<td>Integración n8n ↔ Twenty por webhooks: idempotencia y credenciales</td>
+</tr>
 </tbody></table>
 
 <h2>Documentación</h2>
@@ -159,7 +171,9 @@ node scripts/schema-relations.mjs              # relaciones (ambos lados)
 <a class="card" href="crm.html"><h3>Evaluación del CRM</h3><p>Twenty frente a EspoCRM, Odoo CRM y alternativas: coste, licencia, API, automatización e integración con agentes.</p></a>
 <a class="card" href="arquitectura.html"><h3>Arquitectura objetivo</h3><p>Reparto de responsabilidades, fuentes de verdad por tipo de información, flujos principales e integraciones.</p></a>
 <a class="card" href="roadmap.html"><h3>Roadmap</h3><p>Fases 0 a 6 con trabajo técnico, dependencias, issues, riesgos, pruebas y resultado demostrable.</p></a>
+<a class="card" href="modelo.html"><h3>Modelo de datos</h3><p>Los objetos, campos y relaciones del CRM: cómo se declara el esquema, qué aporta Twenty de serie y qué añade la app.</p></a>
 <a class="card" href="criterios.html"><h3>Criterios de aceptación</h3><p>Qué significa terminado y qué significa funciona: puertas de calidad por fase, pruebas y criterios de parada.</p></a>
+<a class="card" href="esquema.html"><h3>Esquema del CRM</h3><p>Generado desde el código de la app: los 8 objetos propios, los 190 campos y las 22 relaciones, con su fichero de origen.</p></a>
 <div class="note"><strong>Alcance de esta publicación.</strong> Se publican la visión, la
 evaluación del CRM, la arquitectura objetivo, el roadmap y los criterios de aceptación.
 Quedan fuera, por contener datos de infraestructura y hallazgos de credenciales:

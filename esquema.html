@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Esquema · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Esquema del CRM</h1>
+  <p class="sub">Generado desde el código de la app (8 objetos propios · 190 campos · 44 campos de relación).</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión</a><a href="crm.html">CRM</a><a href="arquitectura.html">Arquitectura</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios</a><a href="esquema.html">Esquema</a></nav>
+
+<div class="note"><strong>Esta página se genera desde <code>apps/fooday/src/</code></strong>, no desde un
+documento: lo que ves es lo que está declarado en el código. Si se añade un campo y no se
+actualiza la documentación, esta página lo muestra igualmente.</div>
+
+<h2>Objetos estándar (core)</h2>
+<p class="muted">Ampliados con campos propios. Twenty ya aporta de serie campos como
+<code>Company.domainName</code>, <code>Opportunity.stage</code>, <code>Opportunity.pointOfContact</code>,
+<code>Person.jobTitle</code>, <code>Note.noteTargets</code> o <code>Task.taskTargets</code>: no se duplican.</p>
+<section><h3>Company</h3><p class="muted">27 campos añadidos por la app</p>
+    <table><thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>city</code></td><td>Ciudad</td><td>TEXT</td></tr><tr><td><code>contracts</code></td><td>Contratos</td><td>RELATION</td></tr><tr><td><code>duplicateOf</code></td><td>Duplicado de</td><td>RELATION</td></tr><tr><td><code>duplicates</code></td><td>Duplicados</td><td>RELATION</td></tr><tr><td><code>hypotheses</code></td><td>Hipótesis</td><td>RELATION</td></tr><tr><td><code>relatedNotes</code></td><td>Notas relacionadas</td><td>RELATION</td></tr><tr><td><code>relatedTasks</code></td><td>Tareas relacionadas</td><td>RELATION</td></tr><tr><td><code>relationships</code></td><td>Relaciones</td><td>RELATION</td></tr><tr><td><code>signals</code></td><td>Señales</td><td>RELATION</td></tr><tr><td><code>companySize</code></td><td>Tamaño de empresa</td><td>TEXT</td></tr><tr><td><code>country</code></td><td>País</td><td>TEXT</td></tr><tr><td><code>customerSince</code></td><td>Cliente desde</td><td>DATE</td></tr><tr><td><code>employeeCount</code></td><td>Número de empleados</td><td>NUMBER</td></tr><tr><td><code>enrichedAt</code></td><td>Enriquecido el</td><td>DATE_TIME</td></tr><tr><td><code>enrichmentStatus</code></td><td>Estado de enriquecimiento</td><td>TEXT</td></tr><tr><td><code>foodayScore</code></td><td>FOODAY score (0-100)</td><td>NUMBER</td></tr><tr><td><code>foodayTier</code></td><td>Prioridad de trabajo</td><td>TEXT</td></tr><tr><td><code>isCustomer</code></td><td>Es cliente</td><td>BOOLEAN</td></tr><tr><td><code>lastContactAt</code></td><td>Último contacto</td><td>DATE_TIME</td></tr><tr><td><code>lastSignalAt</code></td><td>Última señal</td><td>DATE_TIME</td></tr><tr><td><code>pdCompanyId</code></td><td>PDL company id</td><td>TEXT</td></tr><tr><td><code>provenance</code></td><td>Procedencia (JSON)</td><td>RAW_JSON</td></tr><tr><td><code>province</code></td><td>Provincia</td><td>TEXT</td></tr><tr><td><code>researchStatus</code></td><td>Estado de investigación</td><td>TEXT</td></tr><tr><td><code>sector</code></td><td>Sector</td><td>TEXT</td></tr><tr><td><code>subsector</code></td><td>Subsector</td><td>TEXT</td></tr><tr><td><code>website</code></td><td>Site web</td><td>TEXT</td></tr></tbody></table></section>
+<section><h3>Person</h3><p class="muted">19 campos añadidos por la app</p>
+    <table><thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>affiliation</code></td><td>Vinculación</td><td>TEXT</td></tr><tr><td><code>contactable</code></td><td>Contactable</td><td>BOOLEAN</td></tr><tr><td><code>influence</code></td><td>Influencia</td><td>TEXT</td></tr><tr><td><code>isDecisionMaker</code></td><td>Es decisor</td><td>BOOLEAN</td></tr><tr><td><code>isReferral</code></td><td>Es prescriptor</td><td>BOOLEAN</td></tr><tr><td><code>lastInboundAt</code></td><td>Último inbound</td><td>DATE_TIME</td></tr><tr><td><code>lastOutboundAt</code></td><td>Último outbound</td><td>DATE_TIME</td></tr><tr><td><code>pdPersonId</code></td><td>PDL person id</td><td>TEXT</td></tr><tr><td><code>accessStrategiesAsReferrer</code></td><td>Estrategias como prescriptor</td><td>RELATION</td></tr><tr><td><code>accessStrategiesAsTarget</code></td><td>Estrategias como objetivo</td><td>RELATION</td></tr><tr><td><code>referredOpportunities</code></td><td>Oportunidades derivadas</td><td>RELATION</td></tr><tr><td><code>relatedNotes</code></td><td>Notas relacionadas</td><td>RELATION</td></tr><tr><td><code>relationshipsFrom</code></td><td>Relaciones desde</td><td>RELATION</td></tr><tr><td><code>relationshipsTo</code></td><td>Relaciones hacia</td><td>RELATION</td></tr><tr><td><code>preferredChannel</code></td><td>Canal preferido</td><td>TEXT</td></tr><tr><td><code>relationshipStrength</code></td><td>Fuerza de la relación (0-5)</td><td>NUMBER</td></tr><tr><td><code>role</code></td><td>Rol</td><td>TEXT</td></tr><tr><td><code>seniority</code></td><td>Seniority</td><td>TEXT</td></tr><tr><td><code>suppressionReason</code></td><td>Motivo de supresión</td><td>TEXT</td></tr></tbody></table></section>
+<section><h3>Opportunity</h3><p class="muted">31 campos añadidos por la app</p>
+    <table><thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>approvalState</code></td><td>Estado de aprobación</td><td>TEXT</td></tr><tr><td><code>approvedAt</code></td><td>Aprobado el</td><td>DATE_TIME</td></tr><tr><td><code>approvedBy</code></td><td>Aprobado por</td><td>TEXT</td></tr><tr><td><code>archivedAt</code></td><td>Archivada el</td><td>DATE_TIME</td></tr><tr><td><code>blockedReason</code></td><td>Motivo de bloqueo</td><td>TEXT</td></tr><tr><td><code>channel</code></td><td>Canal</td><td>TEXT</td></tr><tr><td><code>currency</code></td><td>Divisa</td><td>TEXT</td></tr><tr><td><code>learning</code></td><td>Aprendizaje</td><td>TEXT</td></tr><tr><td><code>lostReason</code></td><td>Motivo de pérdida</td><td>TEXT</td></tr><tr><td><code>nextActionDate</code></td><td>Fecha de próxima acción</td><td>DATE</td></tr><tr><td><code>nextActionOwner</code></td><td>Responsable de la acción</td><td>TEXT</td></tr><tr><td><code>nextAction</code></td><td>Próxima acción</td><td>TEXT</td></tr><tr><td><code>accessStrategies</code></td><td>Estrategias de acceso</td><td>RELATION</td></tr><tr><td><code>contracts</code></td><td>Contratos</td><td>RELATION</td></tr><tr><td><code>hypotheses</code></td><td>Hipótesis</td><td>RELATION</td></tr><tr><td><code>proposals</code></td><td>Propuestas</td><td>RELATION</td></tr><tr><td><code>referredBy</code></td><td>Prescriptor</td><td>RELATION</td></tr><tr><td><code>relatedNotes</code></td><td>Notas relacionadas</td><td>RELATION</td></tr><tr><td><code>relatedTasks</code></td><td>Tareas relacionadas</td><td>RELATION</td></tr><tr><td><code>signals</code></td><td>Señales</td><td>RELATION</td></tr><tr><td><code>priority</code></td><td>Prioridad</td><td>TEXT</td></tr><tr><td><code>probability</code></td><td>Probabilidad (0-100)</td><td>NUMBER</td></tr><tr><td><code>reactivable</code></td><td>Reactivable</td><td>BOOLEAN</td></tr><tr><td><code>referredPartner</code></td><td>Socio derivador</td><td>TEXT</td></tr><tr><td><code>reopenedCount</code></td><td>Reactivaciones</td><td>NUMBER</td></tr><tr><td><code>reviewDate</code></td><td>Fecha de revisión</td><td>DATE</td></tr><tr><td><code>scoreBreakdown</code></td><td>Desglose del score (JSON)</td><td>RAW_JSON</td></tr><tr><td><code>score</code></td><td>Score (0-100)</td><td>NUMBER</td></tr><tr><td><code>serviceLine</code></td><td>Línea de servicio</td><td>TEXT</td></tr><tr><td><code>source</code></td><td>Origen</td><td>TEXT</td></tr><tr><td><code>stageEnteredAt</code></td><td>Entró en etapa</td><td>DATE_TIME</td></tr></tbody></table></section>
+<section><h3>Note</h3><p class="muted">6 campos añadidos por la app</p>
+    <table><thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>authorType</code></td><td>Autor</td><td>TEXT</td></tr><tr><td><code>modelUsed</code></td><td>Modelo usado</td><td>TEXT</td></tr><tr><td><code>relatedCompany</code></td><td>Empresa</td><td>RELATION</td></tr><tr><td><code>relatedOpportunity</code></td><td>Oportunidad</td><td>RELATION</td></tr><tr><td><code>relatedPerson</code></td><td>Persona</td><td>RELATION</td></tr><tr><td><code>status</code></td><td>Estado de la nota</td><td>TEXT</td></tr></tbody></table></section>
+<section><h3>Task</h3><p class="muted">5 campos añadidos por la app</p>
+    <table><thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th></tr></thead><tbody><tr><td><code>statusDetail</code></td><td>Detalle de estado</td><td>TEXT</td></tr><tr><td><code>suggestedBy</code></td><td>Sugerido por</td><td>TEXT</td></tr><tr><td><code>relatedCompany</code></td><td>Empresa</td><td>RELATION</td></tr><tr><td><code>relatedOpportunity</code></td><td>Oportunidad</td><td>RELATION</td></tr><tr><td><code>type</code></td><td>Tipo de tarea</td><td>TEXT</td></tr></tbody></table></section>
+
+<h2>Objetos propios de FOODAY</h2>
+<section>
+  <h3>Estrategia de acceso <code>access-strategy</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">12 campos propios · <code>access-strategies</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>approvedAt</code><span class="tag">nombre repetido</span></td><td>Aprobada el</td><td>DATE_TIME</td><td>access-strategy-approved-at</td></tr>
+<tr><td><code>approvedBy</code><span class="tag">nombre repetido</span></td><td>Aprobada por</td><td>TEXT</td><td>access-strategy-approved-by</td></tr>
+<tr><td><code>channel</code><span class="tag">nombre repetido</span></td><td>Canal</td><td>TEXT</td><td>access-strategy-channel</td></tr>
+<tr><td><code>status</code><span class="tag">nombre repetido</span></td><td>Estado</td><td>TEXT</td><td>access-strategy-status</td></tr>
+<tr><td><code>opportunity</code><span class="tag">nombre repetido</span></td><td>Oportunidad</td><td>RELATION</td><td>accessStrategy-opportunity<br><small>→ Opportunity · N:1</small></td></tr>
+<tr><td><code>referrer</code></td><td>Prescriptor</td><td>RELATION</td><td>accessStrategy-referrer<br><small>→ Person · N:1</small></td></tr>
+<tr><td><code>targetPerson</code></td><td>Persona objetivo</td><td>RELATION</td><td>accessStrategy-target-person<br><small>→ Person · N:1</small></td></tr>
+<tr><td><code>angle</code></td><td>Ángulo central</td><td>TEXT</td><td>angle</td></tr>
+<tr><td><code>firstTouchDate</code></td><td>Primer contacto</td><td>DATE</td><td>first-touch-date</td></tr>
+<tr><td><code>result</code></td><td>Resultado</td><td>TEXT</td><td>result</td></tr>
+<tr><td><code>sequence</code></td><td>Secuencia (JSON)</td><td>RAW_JSON</td><td>sequence</td></tr>
+<tr><td><code>valueProposition</code></td><td>Propuesta de valor</td><td>TEXT</td><td>value-proposition</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>accessStrategies</code> en <strong>Opportunity</strong> — 1:N</li><li><code>accessStrategiesAsReferrer</code> en <strong>Person</strong> — 1:N</li><li><code>accessStrategiesAsTarget</code> en <strong>Person</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Contrato <code>contract</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">17 campos propios · <code>contracts</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>autoRenew</code></td><td>Renovación automática</td><td>BOOLEAN</td><td>auto-renew</td></tr>
+<tr><td><code>billingCadence</code></td><td>Cadencia de cobro</td><td>TEXT</td><td>billing-cadence</td></tr>
+<tr><td><code>company</code><span class="tag">nombre repetido</span></td><td>Empresa</td><td>RELATION</td><td>contract-company<br><small>→ Company · N:1</small></td></tr>
+<tr><td><code>currency</code><span class="tag">nombre repetido</span></td><td>Divisa</td><td>TEXT</td><td>contract-currency</td></tr>
+<tr><td><code>engagements</code></td><td>Entregas</td><td>RELATION</td><td>contract-engagements<br><small>→ Entrega · 1:N</small></td></tr>
+<tr><td><code>opportunity</code><span class="tag">nombre repetido</span></td><td>Oportunidad</td><td>RELATION</td><td>contract-opportunity<br><small>→ Opportunity · N:1</small></td></tr>
+<tr><td><code>serviceLine</code><span class="tag">nombre repetido</span></td><td>Línea de servicio</td><td>TEXT</td><td>contract-service-line</td></tr>
+<tr><td><code>status</code><span class="tag">nombre repetido</span></td><td>Estado</td><td>TEXT</td><td>contract-status</td></tr>
+<tr><td><code>effortHoursMonthly</code></td><td>Horas/mes del fundador</td><td>NUMBER</td><td>effort-hours-monthly</td></tr>
+<tr><td><code>endAt</code></td><td>Fin</td><td>DATE</td><td>end-at</td></tr>
+<tr><td><code>healthScore</code></td><td>Health score (0-100)</td><td>NUMBER</td><td>health-score</td></tr>
+<tr><td><code>marginPct</code></td><td>Margen (%)</td><td>NUMBER</td><td>margin-pct</td></tr>
+<tr><td><code>owner</code></td><td>Responsable</td><td>TEXT</td><td>owner</td></tr>
+<tr><td><code>recurringAmount</code></td><td>Importe recurrente</td><td>CURRENCY</td><td>recurring-amount</td></tr>
+<tr><td><code>renewalNoticeDays</code></td><td>Aviso de renovación (días)</td><td>NUMBER</td><td>renewal-notice-days</td></tr>
+<tr><td><code>signedAt</code></td><td>Firmado el</td><td>DATE</td><td>signed-at</td></tr>
+<tr><td><code>startAt</code></td><td>Inicio</td><td>DATE</td><td>start-at</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>contracts</code> en <strong>Company</strong> — 1:N</li><li><code>contract</code> en <strong>Entrega</strong> — N:1</li><li><code>contracts</code> en <strong>Opportunity</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Entrega <code>engagement</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">9 campos propios · <code>engagements</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>endedAt</code></td><td>Fin</td><td>DATE</td><td>ended-at</td></tr>
+<tr><td><code>contract</code></td><td>Contrato</td><td>RELATION</td><td>engagement-contract<br><small>→ Contrato · N:1</small></td></tr>
+<tr><td><code>status</code><span class="tag">nombre repetido</span></td><td>Estado</td><td>TEXT</td><td>engagement-status</td></tr>
+<tr><td><code>title</code><span class="tag">nombre repetido</span></td><td>Título</td><td>TEXT</td><td>engagement-title</td></tr>
+<tr><td><code>hoursSpent</code></td><td>Horas Dedicated</td><td>NUMBER</td><td>hours-spent</td></tr>
+<tr><td><code>kpiActual</code></td><td>KPI real</td><td>TEXT</td><td>kpi-actual</td></tr>
+<tr><td><code>kpiTarget</code></td><td>KPI objetivo</td><td>TEXT</td><td>kpi-target</td></tr>
+<tr><td><code>nextRenewalDate</code></td><td>Próxima renovación</td><td>DATE</td><td>next-renewal-date</td></tr>
+<tr><td><code>startedAt</code></td><td>Inicio</td><td>DATE</td><td>started-at</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>engagements</code> en <strong>Contrato</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Hipótesis <code>hypothesis</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">15 campos propios · <code>hypotheses</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>effortEstimate</code></td><td>Esfuerzo</td><td>TEXT</td><td>effort-estimate</td></tr>
+<tr><td><code>company</code><span class="tag">nombre repetido</span></td><td>Empresa</td><td>RELATION</td><td>hypothesis-company<br><small>→ Company · N:1</small></td></tr>
+<tr><td><code>confidence</code><span class="tag">nombre repetido</span></td><td>Confianza (0-100)</td><td>NUMBER</td><td>hypothesis-confidence</td></tr>
+<tr><td><code>evidence</code></td><td>Evidencia</td><td>RELATION</td><td>hypothesis-evidence<br><small>→ Señal · N:1</small></td></tr>
+<tr><td><code>opportunity</code><span class="tag">nombre repetido</span></td><td>Oportunidad</td><td>RELATION</td><td>hypothesis-opportunity<br><small>→ Opportunity · N:1</small></td></tr>
+<tr><td><code>serviceLine</code><span class="tag">nombre repetido</span></td><td>Línea de servicio</td><td>TEXT</td><td>hypothesis-service-line</td></tr>
+<tr><td><code>status</code><span class="tag">nombre repetido</span></td><td>Estado</td><td>TEXT</td><td>hypothesis-status</td></tr>
+<tr><td><code>title</code><span class="tag">nombre repetido</span></td><td>Título</td><td>TEXT</td><td>hypothesis-title</td></tr>
+<tr><td><code>impactBasis</code></td><td>Base de la estimación</td><td>TEXT</td><td>impact-basis</td></tr>
+<tr><td><code>impactEstimate</code></td><td>Impacto estimado</td><td>CURRENCY</td><td>impact-estimate</td></tr>
+<tr><td><code>problemArea</code></td><td>Área de problema</td><td>TEXT</td><td>problem-area</td></tr>
+<tr><td><code>refutation</code></td><td>Refutación</td><td>TEXT</td><td>refutation</td></tr>
+<tr><td><code>statement</code></td><td>Enunciado del problema</td><td>TEXT</td><td>statement</td></tr>
+<tr><td><code>validatedAt</code></td><td>Validada el</td><td>DATE_TIME</td><td>validated-at</td></tr>
+<tr><td><code>validatedBy</code></td><td>Validada por</td><td>TEXT</td><td>validated-by</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>hypotheses</code> en <strong>Company</strong> — 1:N</li><li><code>hypotheses</code> en <strong>Opportunity</strong> — 1:N</li><li><code>hypotheses</code> en <strong>Señal</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Propuesta <code>proposal</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">16 campos propios · <code>proposals</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>amount</code></td><td>Importe</td><td>CURRENCY</td><td>amount</td></tr>
+<tr><td><code>assumptions</code></td><td>Supuestos</td><td>TEXT</td><td>assumptions</td></tr>
+<tr><td><code>deliverables</code></td><td>Entregables (JSON)</td><td>RAW_JSON</td><td>deliverables</td></tr>
+<tr><td><code>documentUrl</code></td><td>URL del documento</td><td>TEXT</td><td>document-url</td></tr>
+<tr><td><code>outcomeReason</code></td><td>Motivo del resultado</td><td>TEXT</td><td>outcome-reason</td></tr>
+<tr><td><code>approvedAt</code><span class="tag">nombre repetido</span></td><td>Aprobada el</td><td>DATE_TIME</td><td>proposal-approved-at</td></tr>
+<tr><td><code>approvedBy</code><span class="tag">nombre repetido</span></td><td>Aprobada por</td><td>TEXT</td><td>proposal-approved-by</td></tr>
+<tr><td><code>currency</code><span class="tag">nombre repetido</span></td><td>Divisa</td><td>TEXT</td><td>proposal-currency</td></tr>
+<tr><td><code>opportunity</code><span class="tag">nombre repetido</span></td><td>Oportunidad</td><td>RELATION</td><td>proposal-opportunity<br><small>→ Opportunity · N:1</small></td></tr>
+<tr><td><code>status</code><span class="tag">nombre repetido</span></td><td>Estado</td><td>TEXT</td><td>proposal-status</td></tr>
+<tr><td><code>title</code><span class="tag">nombre repetido</span></td><td>Título</td><td>TEXT</td><td>proposal-title</td></tr>
+<tr><td><code>scope</code></td><td>Alcance</td><td>TEXT</td><td>scope</td></tr>
+<tr><td><code>sentAt</code></td><td>Enviada el</td><td>DATE_TIME</td><td>sent-at</td></tr>
+<tr><td><code>sentBy</code></td><td>Enviada por</td><td>TEXT</td><td>sent-by</td></tr>
+<tr><td><code>timeline</code></td><td>Plazo</td><td>TEXT</td><td>timeline</td></tr>
+<tr><td><code>version</code></td><td>Versión</td><td>NUMBER</td><td>version</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>proposals</code> en <strong>Opportunity</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Relación <code>relationship</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">12 campos propios · <code>relationships</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>direction</code></td><td>Dirección</td><td>TEXT</td><td>direction</td></tr>
+<tr><td><code>isActive</code></td><td>Activa</td><td>BOOLEAN</td><td>is-active</td></tr>
+<tr><td><code>isReferralPath</code></td><td>Vía de prescriptor</td><td>BOOLEAN</td><td>is-referral-path</td></tr>
+<tr><td><code>lastVerifiedAt</code></td><td>Verificada el</td><td>DATE_TIME</td><td>last-verified-at</td></tr>
+<tr><td><code>notes</code></td><td>Notas</td><td>TEXT</td><td>notes</td></tr>
+<tr><td><code>fromPerson</code></td><td>Persona origen</td><td>RELATION</td><td>relationship-from-person<br><small>→ Person · N:1</small></td></tr>
+<tr><td><code>sourceUrl</code><span class="tag">nombre repetido</span></td><td>URL de la evidencia</td><td>TEXT</td><td>relationship-source-url</td></tr>
+<tr><td><code>source</code><span class="tag">nombre repetido</span></td><td>Origen</td><td>TEXT</td><td>relationship-source</td></tr>
+<tr><td><code>toCompany</code></td><td>Empresa</td><td>RELATION</td><td>relationship-to-company<br><small>→ Company · N:1</small></td></tr>
+<tr><td><code>toPerson</code></td><td>Persona destino</td><td>RELATION</td><td>relationship-to-person<br><small>→ Person · N:1</small></td></tr>
+<tr><td><code>type</code><span class="tag">nombre repetido</span></td><td>Tipo de relación</td><td>TEXT</td><td>relationship-type</td></tr>
+<tr><td><code>strength</code></td><td>Fuerza (0-5)</td><td>NUMBER</td><td>strength</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>relationships</code> en <strong>Company</strong> — 1:N</li><li><code>relationshipsFrom</code> en <strong>Person</strong> — 1:N</li><li><code>relationshipsTo</code> en <strong>Person</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Señal <code>signal</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">12 campos propios · <code>signals</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>confidence</code><span class="tag">nombre repetido</span></td><td>Confianza (0-100)</td><td>NUMBER</td><td>confidence</td></tr>
+<tr><td><code>interpretation</code></td><td>Interpretación</td><td>TEXT</td><td>interpretation</td></tr>
+<tr><td><code>isActionable</code></td><td>Accionable</td><td>BOOLEAN</td><td>is-actionable</td></tr>
+<tr><td><code>observedAt</code></td><td>Observada el</td><td>DATE_TIME</td><td>observed-at</td></tr>
+<tr><td><code>severity</code></td><td>Gravedad</td><td>TEXT</td><td>severity</td></tr>
+<tr><td><code>company</code><span class="tag">nombre repetido</span></td><td>Empresa</td><td>RELATION</td><td>signal-company<br><small>→ Company · N:1</small></td></tr>
+<tr><td><code>hypotheses</code><span class="tag">nombre repetido</span></td><td>Hipótesis</td><td>RELATION</td><td>signal-hypotheses<br><small>→ Hipótesis · 1:N</small></td></tr>
+<tr><td><code>opportunity</code><span class="tag">nombre repetido</span></td><td>Oportunidad</td><td>RELATION</td><td>signal-opportunity<br><small>→ Opportunity · N:1</small></td></tr>
+<tr><td><code>type</code><span class="tag">nombre repetido</span></td><td>Tipo de señal</td><td>TEXT</td><td>signal-type</td></tr>
+<tr><td><code>sourceType</code></td><td>Origen de la evidencia</td><td>TEXT</td><td>source-type</td></tr>
+<tr><td><code>sourceUrl</code><span class="tag">nombre repetido</span></td><td>URL de la evidencia</td><td>TEXT</td><td>source-url</td></tr>
+<tr><td><code>title</code><span class="tag">nombre repetido</span></td><td>Título</td><td>TEXT</td><td>title</td></tr></tbody>
+  </table>
+  <p class="muted">Relaciones entrantes:</p><ul class="rel"><li><code>signals</code> en <strong>Company</strong> — 1:N</li><li><code>evidence</code> en <strong>Hipótesis</strong> — N:1</li><li><code>signals</code> en <strong>Opportunity</strong> — 1:N</li></ul>
+</section>
+<section>
+  <h3>Etapa <code>stage</code> <span class="muted">IconBox</span></h3>
+  <p class="muted">9 campos propios · <code>stages</code></p>
+  <table>
+    <thead><tr><th>Campo</th><th>Etiqueta</th><th>Tipo</th><th>Fichero</th></tr></thead>
+    <tbody><tr><td><code>color</code></td><td>Color</td><td>TEXT</td><td>color</td></tr>
+<tr><td><code>entryCriterion</code></td><td>Criterio de entrada</td><td>TEXT</td><td>entry-criterion</td></tr>
+<tr><td><code>exitCriterion</code></td><td>Criterio de salida</td><td>TEXT</td><td>exit-criterion</td></tr>
+<tr><td><code>isArchived</code></td><td>Archivada</td><td>BOOLEAN</td><td>is-archived</td></tr>
+<tr><td><code>isClosed</code></td><td>Es etapa de cierre</td><td>BOOLEAN</td><td>is-closed</td></tr>
+<tr><td><code>isFinal</code></td><td>Es etapa final</td><td>BOOLEAN</td><td>is-final</td></tr>
+<tr><td><code>order</code></td><td>Orden</td><td>NUMBER</td><td>order</td></tr>
+<tr><td><code>slaDays</code></td><td>SLA (días)</td><td>NUMBER</td><td>sla-days</td></tr>
+<tr><td><code>stageKey</code></td><td>Clave de etapa (coincide con Opportunity.stage)</td><td>TEXT</td><td>stage-key</td></tr></tbody>
+  </table>
+  
+</section>
+
+<h2>Notas del generador</h2>
+<ul>
+  <li><strong>20</strong> nombres de campo se repiten en varios objetos (por ejemplo <code>approvedBy</code>). El CLI de Twenty deriva el nombre del fichero del nombre del campo, así que esos campos se generan con fichero propio y UUID propio, pero con el <strong>mismo nombre de campo</strong>: conviven en el esquema sin colisión.</li>
+  <li>Las relaciones son <strong>dos campos que se apuntan mutuamente</strong>: el lado padre (1:N) y el lado hijo (N:1). El lado inverso sobre un objeto core se escribe a mano, con identificador propio.</li>
+</ul>
+</div></body></html>
