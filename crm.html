@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evaluación del CRM · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Evaluación del CRM</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html" class="here">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<h1>04 · Evaluación del CRM</h1>
+<blockquote>
+<p><strong>Fecha:</strong> 2026-12-07
+<strong>Objeto:</strong> validar la hipótesis «Twenty CRM como núcleo» y compararla con alternativas reales.
+<strong>Método:</strong> GitHub API (<code>twentyhq/twenty</code>, <code>espocrm/espocrm</code>, <code>odoo/odoo</code> rama 19.0), <code>docs.twenty.com</code> en markdown, <code>twenty.com/pricing</code>, <code>espocrm.com/pricing</code>, <code>LICENSE</code> de Twenty.
+<strong>⚠️ NOTA:</strong> no se ha desplegado ninguna opción. Todo lo relativo a consumo de recursos en ejecución es 🟡 <strong>SUPUESTO</strong>.</p>
+</blockquote>
+<hr>
+<h2>1. Veredicto en una línea</h2>
+<blockquote>
+<p>✅ <strong>HECHO — Twenty v2.69.0 (publicada 2026-12-07) cubre con el núcleo de producto estándar todo el modelo funcional y de UX del encargo</strong>: companies, people, opportunities, pipeline Kanban, notas, tareas, dashboards, API REST + GraphQL + Metadata API, webhooks, workflows con acciones IA, SDK de apps, servidor MCP y skills oficiales para Pi.</p>
+<p>💡 <strong>RECOMENDACIÓN: adoptar Twenty como fuente de verdad comercial</strong> y <strong>eliminar Appwrite del plan</strong>. Ver §8.</p>
+</blockquote>
+<hr>
+<h2>2. Twenty — ficha técnica verificada</h2>
+<h3>2.1 Identidad, licencia y gobernanza</h3>
+<table>
+<thead>
+<tr>
+<th>Ítem</th>
+<th>Valor</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorio</td>
+<td><code>twentyhq/twenty</code></td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>Versión</td>
+<td><strong><code>twenty/v2.69.0</code></strong> (2026-12-07)</td>
+<td>Releases</td>
+</tr>
+<tr>
+<td>Descripción oficial</td>
+<td><em>«The open alternative to Salesforce, designed for AI»</em></td>
+<td>GitHub</td>
+</tr>
+<tr>
+<td>Estrellas / forks / issues</td>
+<td>61.966 / 10.327 / 173</td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td>TypeScript; monorepo (<code>twenty-server</code> NestJS, <code>twenty-front</code> React)</td>
+<td>repo</td>
+</tr>
+<tr>
+<td><strong>Licencia</strong></td>
+<td><strong>AGPLv3</strong> + <strong>excepción de aplicación (Sección 7)</strong> + <strong>MIT</strong> para CLI, <code>twenty-sdk</code>, <code>twenty-client-sdk</code>, <code>create-twenty-app</code>, <code>twenty-shared</code>, <code>twenty-ui</code>, <code>packages/twenty-apps</code>. Ficheros <code>/* @license Enterprise */</code> bajo licencia comercial</td>
+<td><code>LICENSE</code> raíz</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Implicación legal:</strong> la AGPLv3 obliga a publicar el código modificado si se ofrece por red; <strong>la excepción de aplicación existe precisamente para evitarlo</strong>. Twenty publica un SDK y un flujo de <em>publish</em> de apps → <strong>la vía correcta es construir la capa FOODAY como app, no como fork.</strong></p>
+<p>⚠️ <strong>RIESGO:</strong> no forkear. Modificar el núcleo puede reintroducir la obligación de publicación. Revisar la excepción si se toca <code>twenty-server</code>.</p>
+</blockquote>
+<h3>2.2 Ediciones y coste — ✅ verificado (<code>twenty.com/pricing</code> + <code>user-guide/billing/overview.md</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Plan</th>
+<th>Precio</th>
+<th>Contenido relevante</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Free (Self-Hosted)</strong></td>
+<td><strong>0 €</strong></td>
+<td><em>«All Pro CRM features plus custom roles, AI on your own provider keys, community support»</em></td>
+</tr>
+<tr>
+<td><strong>Pro (Cloud)</strong></td>
+<td><strong>9 $/usuario/mes</strong></td>
+<td>Todo menos Premium (roles custom, permisos por fila, SSO). AI personal ~100 tareas/semana/miembro. 1 crédito de workspace ≈ 10.000 pasos de workflow. <strong>50 llamadas API/min</strong>. Objetos/campos/vistas ilimitados. Apps ilimitadas. MCP. Webhooks. 2FA</td>
+</tr>
+<tr>
+<td><strong>Organization (Cloud)</strong></td>
+<td><strong>39 $/usuario/mes</strong></td>
+<td>+ roles/permisos por campo y fila, SAML/OIDC+SCIM, audit logs, ~500 tareas IA/semana, 4 créditos/usuario/mes, <strong>100 llamadas API/min</strong></td>
+</tr>
+<tr>
+<td><strong>Organization (Self-Hosted)</strong></td>
+<td>—</td>
+<td>Free + Premium (permisos por fila, SSO, audit logs)</td>
+</tr>
+<tr>
+<td><strong>Enterprise</strong></td>
+<td>desde <strong>50.000 $/año</strong></td>
+<td>Single-tenant, SLA, IP allow-list, SCIM, contratos propios</td>
+</tr>
+</tbody></table>
+<p><strong>Límites por plan (tabla de precios, verificada):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Capacidad</th>
+<th>Pro</th>
+<th>Org</th>
+<th>Enterprise</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Objetos / campos / vistas custom</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+</tr>
+<tr>
+<td>Vistas</td>
+<td>Tabla, Kanban, Calendario</td>
+<td>+</td>
+<td>+</td>
+</tr>
+<tr>
+<td>Layout custom / dashboards</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+</tr>
+<tr>
+<td>Registros</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+<td>Ilimitados</td>
+</tr>
+<tr>
+<td>API REST &amp; GraphQL / Webhooks / MCP</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Custom apps</td>
+<td>Ilimitadas</td>
+<td>Ilimitadas</td>
+<td>Ilimitadas</td>
+</tr>
+<tr>
+<td>Permisos Read/Edit/Delete</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Permisos por campo / por fila</strong></td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><strong>Rotación de clave de cifrado / Audit logs</strong></td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Retención de logs</td>
+<td>2 h</td>
+<td>Custom (hasta 3 años)</td>
+<td>Custom</td>
+</tr>
+<tr>
+<td>SSO</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Registro de cambios</td>
+<td>✅</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>HECHO — el dato que más cambia la ecuación económica:</strong> <em>«Can I use Twenty for free? Yes! Self-host Twenty and get all Pro features at no cost.»</em> y <strong>«Free (Self-Hosted) = todas las funciones Pro + roles custom + IA con tus propias claves»</strong>.</p>
+<p>💡 <strong>Consecuencia:</strong> el coste de Twenty <strong>no es de licencia, es de hosting</strong>. En el VPS ya existente (Docker + Traefik), el coste marginal de licencia es <strong>≈ 0 €/mes</strong>, y la IA se paga con las claves <strong>ya contratadas</strong> (MiniMax / DeepSeek / OpenRouter) vía el proveedor <code>openai-compatible</code>.</p>
+<p>⚠️ <strong>RIESGO:</strong> <code>Free (Self-Hosted)</code> <strong>no</strong> incluye permisos por campo/fila, SSO ni audit logs (eso es Organization Self-Hosted, con acuerdo comercial). Aceptable para 1–2 personas; la trazabilidad se compensa con el log de n8n + Git, que ya existen.</p>
+</blockquote>
+<h3>2.3 Requisitos de autoalojamiento — ✅ verificado (<code>packages/twenty-docker/docker-compose.yml</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Servicio</th>
+<th>Imagen</th>
+<th>Rol</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>server</code></td>
+<td><code>twentycrm/twenty:${TAG}</code></td>
+<td>API + HTTP (puerto 3000)</td>
+</tr>
+<tr>
+<td><code>worker</code></td>
+<td><code>twentycrm/twenty:${TAG}</code></td>
+<td>Workers (<code>yarn worker:prod</code>)</td>
+</tr>
+<tr>
+<td><code>db</code></td>
+<td><code>postgres:16</code></td>
+<td>Postgres</td>
+</tr>
+<tr>
+<td><code>redis</code></td>
+<td><code>redis</code></td>
+<td>Cola, caché y <strong>límite de memoria de jobs</strong> (<code>noeviction</code>)</td>
+</tr>
+</tbody></table>
+<p>Variables obligatorias: <code>PG_DATABASE_URL</code>, <code>SERVER_URL</code>, <code>REDIS_URL</code>, <code>ENCRYPTION_KEY</code> (obligatoria en instalaciones nuevas; <code>APP_SECRET</code> sólo por compatibilidad heredada), <code>STORAGE_TYPE</code> (+ <code>STORAGE_S3_*</code>).</p>
+<blockquote>
+<p>🟡 <strong>SUPUESTO — consumo:</strong> la guía oficial declara <em>«at least 2GB of RAM»</em>. <strong>No verificado</strong>: consumo real de <code>server</code>+<code>worker</code>+<code>postgres</code>+<code>redis</code> con un workspace pequeño. <strong>No se puede decidir el despliegue sin acceso SSH y <code>free -h</code>/<code>df -h</code> reales.</strong></p>
+<p>⚠️ <strong>RIESGO — memoria:</strong> <code>LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS</code> (5 por defecto) ⇒ <strong>~50 MB por proceso hijo ocioso</strong>. Con <em>logic functions</em> de apps, el consumo crece. Medir antes de instalar.</p>
+<p>⚠️ <strong>RIESGO — conflicto con Odoo:</strong> el VPS ya aloja Odoo 19 Community + su Postgres, y la migración está <strong>bloqueada</strong>. Instalar Twenty = <strong>otro Postgres + otro Redis + 2 contenedores Node</strong> en el mismo host. <strong>Proyecto Compose nuevo, puertos y dominios nuevos, sin tocar <code>root</code> ni <code>odoo-v3ro</code></strong> (contrato vigente en <code>migracion-odoo</code>).</p>
+</blockquote>
+<h3>2.4 Modelo de datos — ✅ verificado</h3>
+<p>Objetos estándar: <strong>Companies, People, Opportunities, Tasks, Notes</strong> + <strong>objetos custom</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Soportados</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Básicos</td>
+<td>Text, Number, Boolean, Date, Currency, <strong>Rating</strong>, <strong>Select</strong></td>
+</tr>
+<tr>
+<td>Compuestos</td>
+<td>Address, Full Name, Links, Phones, Emails</td>
+</tr>
+<tr>
+<td>Especiales</td>
+<td><strong>Relation</strong>, Files, <strong>JSON</strong>, Actor</td>
+</tr>
+</tbody></table>
+<p>Campos de sistema automáticos: <code>id</code>, <code>createdAt</code>, <code>updatedAt</code>, <code>createdBy</code>, <code>position</code>. Relaciones N:1 y <strong>N:M</strong> entre objetos.
+<strong>Los objetos custom reciben trato de primera clase</strong>: endpoint de API, vistas, permisos y <strong>disparadores de workflow</strong>.
+Vistas: <strong>Tabla, Kanban, Calendario</strong> ⇒ ✅ <strong>el pipeline Kanban del encargo es nativo</strong>.</p>
+<blockquote>
+<p>💡 El pipeline de 9 etapas cabe en un campo <strong>Select</strong> de <code>Opportunity</code> (o en un objeto <code>Stage</code> si se quiere richer: entradas/salidas, SLA, orden). <strong>No hace falta un objeto pipeline propio ni un motor de etapas.</strong></p>
+</blockquote>
+<h3>2.5 API — ✅ verificado</h3>
+<table>
+<thead>
+<tr>
+<th>Aspecto</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Core API</td>
+<td><code>/rest/</code> y <code>/graphql/</code> — CRUD sobre People, Companies, Opportunities y <strong>objetos custom</strong></td>
+</tr>
+<tr>
+<td><strong>Metadata API</strong></td>
+<td><code>/rest/metadata/</code> y <code>/metadata/</code> — crear/modificar/borrar objetos, campos y relaciones <strong>programáticamente</strong></td>
+</tr>
+<tr>
+<td>Generación</td>
+<td>El esquema es <strong>por tenant</strong>: al añadir un objeto custom aparecen sus endpoints, con los nombres de tus campos</td>
+</tr>
+<tr>
+<td>Playground</td>
+<td><code>Settings → Developers → API</code>; esquema Core/Metadata × API REST/GraphQL; firma con token de vida corta</td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td><code>Authorization: Bearer &lt;API_KEY&gt;</code>; también OAuth</td>
+</tr>
+<tr>
+<td>Permisos de la key</td>
+<td>Hereda <strong>exactamente</strong> los de su rol. <code>Admin</code> cubre Core + Metadata. Roles custom para API keys → requiere <strong>Organization</strong> en Cloud</td>
+</tr>
+<tr>
+<td>Límite</td>
+<td><strong>50 req/min (Pro)</strong> · 100 (Org) · custom (Enterprise)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Metadata API = la clave para «no duplicar»</strong>: cualquier esquema que necesitemos (hipótesis, relaciones, estrategias de acceso) se crea <strong>en Twenty</strong>, versionado en Git vía apps, sin escribir migraciones a mano.</p>
+<p>⚠️ <strong>RIESGO — rate limit:</strong> 50 req/min es holgado para nuestro volumen, pero <strong>las cargas iniciales (20 empresas, 200 personas) deben ir en batch o vía webhook push (n8n escribe, no extrae)</strong>.</p>
+</blockquote>
+<h3>2.6 Webhooks — ✅ verificado</h3>
+<ul>
+<li><strong>Todos los tipos de evento</strong>, para <strong>todos los objetos</strong>, incluidos los custom.</li>
+<li>Tipos: <code>person.created|updated|deleted</code>, <code>company.created</code>, <code>opportunity.updated</code>, …</li>
+<li>Payload: <code>{&quot;event&quot;: &quot;...&quot;, &quot;data&quot;: {…}, &quot;timestamp&quot;: &quot;...&quot;}</code>.</li>
+<li><strong>No hay filtrado de eventos</strong> (anunciado como futuro). URL debe ser públicamente accesible.</li>
+</ul>
+<blockquote>
+<p>💡 <code>opportunity.updated</code> es el disparador para n8n (scoring, seguimientos, alertas); <code>company.created</code> → investigación. Sin filtrado nativo, <strong>filtrar por campo en el workflow, no en el webhook</strong>.</p>
+</blockquote>
+<h3>2.7 Workflows integrados — ✅ verificado (y es lo que más cambia la ecuación)</h3>
+<table>
+<thead>
+<tr>
+<th>Disparadores</th>
+<th>Acciones</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Evento de registro (creado/actualizado/borrado/upsert)</td>
+<td>Operaciones de registro (crear, actualizar, buscar, borrar, upsert)</td>
+</tr>
+<tr>
+<td>Manual (un registro, varios o global)</td>
+<td><strong>Enviar email / redactar borradores</strong> desde cuentas conectadas</td>
+</tr>
+<tr>
+<td><strong>Programado (cron)</strong></td>
+<td>Petición <strong>HTTP</strong> a cualquier API externa</td>
+</tr>
+<tr>
+<td><strong>Webhook</strong> (HTTP GET/POST externo)</td>
+<td><strong>Código</strong> (JavaScript)</td>
+</tr>
+<tr>
+<td></td>
+<td>Ramas (if/else), Iterador, <strong>Agente IA</strong>, Retardo, Formulario</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>HECHO:</strong> el motor de workflows de Twenty tiene evento, cron, webhook y <strong>acción de agente IA</strong>, todo con permisos. <strong>Cubriría de forma nativa</strong> varias de las 12 automatizaciones n8n propuestas ⇒ la hipótesis original <strong>duplica</strong> funcionalidad ya existente (ver §6).</p>
+</blockquote>
+<h3>2.8 Apps, IA y agentes — ✅ verificado</h3>
+<table>
+<thead>
+<tr>
+<th>Capacidad</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Apps</strong></td>
+<td>Paquetes TypeScript vía <code>twenty-sdk</code>: <strong>Objetos &amp; Campos</strong>, <strong>Logic Functions</strong> (rutas HTTP, cron o eventos de BD), <strong>Front Components</strong> (React sandboxeado: side panel, widgets, command menu), <strong>Skills &amp; Agents</strong> (⚠️ <strong>en alfa</strong>), <strong>Views &amp; Navigation</strong></td>
+</tr>
+<tr>
+<td>Detección</td>
+<td>Análisis AST en build: <code>export default defineObject({...})</code>, sin configuración ni boilerplate</td>
+</tr>
+<tr>
+<td>Aislamiento</td>
+<td>Logic functions en procesos Node aislados; front components en Web Workers con Remote DOM; permisos aplicados <strong>en la API</strong></td>
+</tr>
+<tr>
+<td>DX</td>
+<td><code>twenty app init</code> → live-sync al servidor → <code>twenty app publish --private</code> (producción) o <code>twenty app publish</code> (marketplace/npm)</td>
+</tr>
+<tr>
+<td><strong>Skills oficiales para agentes</strong></td>
+<td><code>packages/twenty-agent-skills</code>: <code>create-app</code>, <code>develop-app</code>, <code>manage-app</code>, <code>publish-app</code>, <code>use-twenty-mcp</code> — instalables con <code>npx skills add https://github.com/twentyhq/twenty/tree/agent-skills</code>; <strong>declaran compatibilidad con Pi</strong></td>
+</tr>
+<tr>
+<td><strong>IA nativa</strong></td>
+<td>1) Chatbot con acceso a los datos del workspace (permiso <em>Ask AI</em>); 2) <strong>Agentes IA en workflows</strong> con prompt propio y permisos por rol; 3) apps que definen skills y agents</td>
+</tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Servidor nativo en <code>{workspace-url}/mcp</code>, Streamable HTTP, protocolo <code>2026-07-28</code> (y anteriores hasta <code>2024-11-05</code>), <strong>OAuth con registro dinámico de cliente</strong> o API key. Clientes documentados: Claude Desktop/Code, Cursor, ChatGPT ⇒ <strong>Pi es cliente MCP válido</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Por qué esto decide la arquitectura:</strong> la capa <strong>FOODAY Intelligence</strong> no necesita ser servicio aparte ni base de datos aparte:</p>
+<ul>
+<li><strong>Objetos y campos custom</strong> en Twenty → fuente de verdad, sin duplicar.</li>
+<li><strong>Una app de Twenty</strong> (un paquete TS) con <em>logic functions</em> (scoring, qualifying, señales), <em>skills</em> (conocimiento operativo), <em>front components</em> (<strong>Daily Actions</strong> y <strong>Development Status</strong>) y <em>views</em>.</li>
+<li><strong>Agentes IA de Twenty</strong> para tareas dentro de workflows con permisos.</li>
+<li><strong>Pi por MCP</strong> para el trabajo interactivo del fundador.</li>
+<li><strong>n8n</strong> para email real, jobs externos, integraciones de terceros y <strong>registro de auditoría en Git</strong>.</li>
+</ul>
+<p>⚠️ <strong>RIESGO:</strong> skills y agents de apps están <strong>en alfa</strong> ⇒ n8n + <code>fooday-n8n</code> siguen siendo plan B y registro de auditoría. <strong>No apostar el ingreso a features alfa.</strong></p>
+</blockquote>
+<h3>2.9 Apps del marketplace ya disponibles — ✅ verificado (<code>packages/twenty-apps/public</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>App</th>
+<th>Qué aporta</th>
+<th>Coste</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong><code>exa</code></strong></td>
+<td>Búsqueda web estructurada y <em>entity-aware</em> para agentes; categorías <code>company</code>, <code>people</code>, <code>news</code>, <code>publication</code>, <code>personal site</code>, <code>financial report</code>. <strong>Insumo directo de <code>MARKET SCOUT</code> y <code>BUSINESS RESEARCHER</code></strong></td>
+<td><strong>$0.007</strong>/búsqueda (10 resultados) + <strong>$0.001</strong> por resultado extra; máx. 30</td>
+</tr>
+<tr>
+<td><strong><code>people-data-labs</code></strong></td>
+<td><strong>+30 campos</strong> de firmographics y persona (seniority, skills, funding, socials…). <strong>Insumo de <code>PROBLEM DETECTOR</code>, <code>RELATIONSHIP FINDER</code>, <code>QUALIFICATION AGENT</code></strong></td>
+<td><strong>$0.15</strong>/persona, <strong>$0.075</strong>/empresa (en créditos Twenty; no encontrados <strong>no se cobran</strong>)</td>
+</tr>
+<tr>
+<td><strong><code>linkedin</code></strong></td>
+<td>Conversaciones de LinkedIn en el CRM, contactos creados automáticamente (vía Unipile)</td>
+<td><strong>7 $/mes</strong> por cuenta</td>
+</tr>
+<tr>
+<td><strong><code>last-contact</code></strong></td>
+<td>Columnas de <em>último contacto</em> en People/Companies/Opportunities (último contacto, quién contactó, dueño, ítem exacto). <strong>Insumo directo de <code>FOLLOW-UP AGENT</code> y de Daily Actions</strong></td>
+<td><strong>Gratis</strong> (necesita inbox/calendario sincronizado o mensajería)</td>
+</tr>
+<tr>
+<td><code>call-recorder</code>, <code>fireflies</code>, <code>fathom</code>, <code>granola</code>, <code>meet</code></td>
+<td>Grabación/transcripción de llamadas y notas de reuniones</td>
+<td>cuentas de terceros</td>
+</tr>
+<tr>
+<td><code>companion</code></td>
+<td>Asistente de IA</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>github</code>, <code>slack</code>, <code>teams</code>, <code>discord</code>, <code>telegram</code>, <code>whatsapp</code></td>
+<td>Mensajería</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>help-center</code></td>
+<td>Base de conocimiento</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>internal/real-estate</code></td>
+<td>Ejemplo de vertical (contexto de mercado de FOODAY)</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>HECHO — hallazgo de coste decisivo:</strong> <strong><code>exa</code> + <code>people-data-labs</code> resuelven el problema de «de dónde sale la inteligencia de mercado»</strong> que el scraping no resolvía, <strong>a céntimos</strong>. Plan de 20 empresas: 20 búsquedas Exa (<del>$0.14) + 20 PDL (</del>$1.50) ≈ <strong>$1.64</strong>.</p>
+<p>💡 <strong>RECOMENDACIÓN:</strong> usar <code>exa</code> y <code>people-data-labs</code> <strong>dentro de Twenty</strong> en vez de construir scrapers. Más barato, más fiable y mejor cumplimiento de RGPD (API de proveedor ≠ scraping).</p>
+</blockquote>
+<h3>2.10 Limitaciones reales para nuestro caso</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Limitación</th>
+<th>Impacto</th>
+<th>Mitigación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1</td>
+<td>Sin filtrado de eventos en webhooks</td>
+<td>Ruido</td>
+<td>Filtrar por campo en el workflow</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>Permisos por campo/fila y audit logs sólo en Organization</td>
+<td>Trazabilidad débil en Free</td>
+<td>Log n8n + Git + <em>record change logs</em> (todos los planes)</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>Skills/agents de apps <strong>en alfa</strong></td>
+<td>API cambiante</td>
+<td>n8n como plan B</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>50 req/min en Pro Cloud</td>
+<td>Riesgo en carga</td>
+<td>Batch + webhook push</td>
+</tr>
+<tr>
+<td>L5</td>
+<td>AI credits: 1 crédito ≈ 10.000 pasos de workflow; Pro da 1/usuario/mes</td>
+<td>Agotamiento</td>
+<td>Agentes dirigidos; self-hosted no tiene créditos de plataforma</td>
+</tr>
+<tr>
+<td>L6</td>
+<td><strong>No existe «Daily Actions» ni «Development Status» de serie</strong></td>
+<td>2 de las 6 superficies del encargo</td>
+<td><strong>Front components</strong> de app propia (D-04)</td>
+</tr>
+<tr>
+<td>L7</td>
+<td><strong>No existe mapa de relaciones visual</strong></td>
+<td>1 de las 6 superficies</td>
+<td>Front component propio o tabla de relaciones</td>
+</tr>
+<tr>
+<td>L8</td>
+<td>Self-host ⇒ dependencia de Node+Postgres+Redis</td>
+<td>Operativa</td>
+<td>Compose con healthchecks</td>
+</tr>
+<tr>
+<td>L9</td>
+<td>AGPL: fork ⇒ obligaciones de publicación</td>
+<td>Legal</td>
+<td>Construir apps, no forks</td>
+</tr>
+<tr>
+<td>L10</td>
+<td>El MCP de Twenty habla el workspace, no el criterio de negocio</td>
+<td>—</td>
+<td>Criterios en <code>knowledge/</code> + en la app, versionados</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. EspoCRM — ficha verificada</h2>
+<table>
+<thead>
+<tr>
+<th>Ítem</th>
+<th>Valor</th>
+<th>Fuente</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Repositorio</td>
+<td><code>espocrm/espocrm</code></td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td><strong>Licencia</strong></td>
+<td><strong>AGPL-3.0</strong></td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>Stack</td>
+<td><strong>PHP 8.4–8.5</strong>, <strong>MySQL 8.0+ / MariaDB 10.6+</strong></td>
+<td>README</td>
+</tr>
+<tr>
+<td>Estrellas / actividad</td>
+<td>3.702 · push 2026-12-07</td>
+<td>GitHub API</td>
+</tr>
+<tr>
+<td>Autoalojamiento</td>
+<td><strong>Gratis</strong></td>
+<td>README</td>
+</tr>
+<tr>
+<td>Nube</td>
+<td><strong>Basic €12,90/usuario/mes</strong> (mín. 3) · <strong>Enterprise €22</strong> (mín. 5) · <strong>Ultimate €59</strong> (mín. 10)</td>
+<td>espocrm.com/pricing</td>
+</tr>
+<tr>
+<td>API</td>
+<td>REST; <strong>webhooks</strong></td>
+<td>docs del proyecto</td>
+</tr>
+<tr>
+<td>Automatización</td>
+<td>Workflows en <em>Advanced Pack</em> (de pago)</td>
+<td>feature matrix</td>
+</tr>
+<tr>
+<td>Extras</td>
+<td>Dashboards, calendar, meetings, field-level security, portal, AI con cuotas</td>
+<td>precios</td>
+</tr>
+</tbody></table>
+<h3>3.1 EspoCRM vs Twenty</h3>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Twenty</th>
+<th>EspoCRM</th>
+<th>Ganador</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pipeline comercial (objetos + Kanban + notas)</td>
+<td>Nativo y modelable</td>
+<td>Sólido, menos flexible</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>UX visual</td>
+<td>Kanban, dashboards, layout propio</td>
+<td>Tablas + vistas</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>API</td>
+<td>REST + GraphQL + <strong>Metadata API</strong></td>
+<td>REST sólida</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Automatización con IA</td>
+<td>Workflows nativos con IA</td>
+<td>Pack de pago</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Integración con agentes IA</td>
+<td>MCP + apps SDK + agents + skills</td>
+<td>Sin equivalente</td>
+<td><strong>Twenty</strong> (claro)</td>
+</tr>
+<tr>
+<td>Apps útiles ya disponibles</td>
+<td><code>exa</code>, <code>people-data-labs</code>, <code>linkedin</code>, <code>last-contact</code></td>
+<td>Ninguna equivalente</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Coste</td>
+<td>0 € self-host</td>
+<td>0 € self-host</td>
+<td>Empate</td>
+</tr>
+<tr>
+<td><strong>Hosting</strong></td>
+<td>Node+Postgres+Redis (4 servicios)</td>
+<td><strong>PHP+MySQL (2 servicios)</strong></td>
+<td><strong>EspoCRM</strong> ✅</td>
+</tr>
+<tr>
+<td>Riesgo de lock-in</td>
+<td>Open source, API por tenant, export CSV</td>
+<td>Open source, API</td>
+<td>Empate</td>
+</tr>
+<tr>
+<td>Licencia</td>
+<td>AGPLv3 + <strong>excepción de aplicación</strong> + MIT en SDK</td>
+<td>AGPL-3.0 puro</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Ampliación</td>
+<td>Apps TS versionables y publicables</td>
+<td>Extensiones PHP</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Madurez</td>
+<td>61.9k estrellas, releases diarios</td>
+<td>3.7k estrellas, estable</td>
+<td><strong>Twenty</strong></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Veredicto:</strong> competente y <strong>más ligero de hospedar</strong>, pero pierde en API, automatización con IA, apps y MCP — justo donde vive el 80 % del valor del proyecto. <strong>Se descarta como núcleo</strong>; queda como <strong>plan B real</strong> si Twenty no cupiera en el VPS por recursos.</p>
+</blockquote>
+<hr>
+<h2>4. Odoo CRM — ficha verificada</h2>
+<blockquote>
+<p>✅ <strong>HECHO:</strong> el módulo <code>crm</code> existe en <code>odoo/odoo</code> rama <strong>19.0</strong> (<code>addons/crm/</code> con <code>models/</code>, <code>controllers/</code>, <code>data/</code>, <code>doc/</code>). Licencia del repo: <strong>LGPLv3</strong>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Valoración</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Licencia</td>
+<td>0 € (Community) ✅</td>
+</tr>
+<tr>
+<td><strong>Coste marginal</strong></td>
+<td>⚠️ <strong>Muy bajo</strong>: Odoo ya está desplegado (<code>odoo-v3ro-odoo-1</code> + Postgres). Añadir <code>crm</code> = <strong>cero contenedores nuevos</strong></td>
+</tr>
+<tr>
+<td>Estado de esa instancia</td>
+<td>🔴 <strong>En migración y bloqueada</strong>: 97 módulos Enterprise + 5 <code>saas_*</code>, suscripción Enterprise vigente hasta 2027-05-07, vertical <code>sale_renting</code> sin sustituto en Community, IAP SaaS rotos, <strong>migración bloqueada por falta de SSH</strong></td>
+</tr>
+<tr>
+<td>Riesgo de tocar esa instancia</td>
+<td>🔴 <strong>Alto</strong>: jeopardiza la migración en curso</td>
+</tr>
+<tr>
+<td>UX</td>
+<td>Tabla + kanban básico. <strong>Mucho más débil</strong> que Twenty para el requisito de «interfaz muy visual»</td>
+</tr>
+<tr>
+<td>Modelo de datos</td>
+<td>XML, acoplado a <code>res.partner</code>/<code>res.users</code>/<code>mail.thread</code>. <strong>Menos flexible</strong> que objetos custom</td>
+</tr>
+<tr>
+<td>Automatización</td>
+<td>Irwin/<code>base_automation</code> de Studio (Enterprise); IA de Odoo ligada a SaaS/IAP</td>
+</tr>
+<tr>
+<td>API</td>
+<td>XML-RPC + JSON-RPC + <strong>Webhooks de Studio (Enterprise)</strong>. REST limitado</td>
+</tr>
+<tr>
+<td>Datos de cliente</td>
+<td>✅ Integración natural con <code>res.partner</code> y con los datos de Sol de Nit</td>
+</tr>
+<tr>
+<td>Veredicto</td>
+<td>❌ <strong>No como CRM comercial</strong>; ✅ <strong>sí como ERP/fuente de datos del cliente</strong> (Sol de Nit / Alquiler). No confundir ambas cosas</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>RIESGO — la tentación equivocada:</strong> «Odoo ya está, metamos el CRM ahí» es válido en coste y <strong>peligroso en alcance</strong>: mezcla el CRM comercial de FOODAY con el ERP de un cliente, hereda el bloqueo de la migración y entrega una UX que no cumple el requisito.</p>
+</blockquote>
+<hr>
+<h2>5. Otras alternativas — criba breve</h2>
+<table>
+<thead>
+<tr>
+<th>Alternativa</th>
+<th>Criba</th>
+<th>Veredicto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Pipedrive</strong></td>
+<td>SaaS 12–49 $/usuario/mes, gran pipeline y UX, <strong>closed source</strong>, IA limitada, sin MCP/app SDK</td>
+<td>❌ Lock-in + coste + no cubre IA/agentes</td>
+</tr>
+<tr>
+<td><strong>Close</strong></td>
+<td>SaaS, API fuerte, Sequence, buen email; closed source</td>
+<td>❌ Igual</td>
+</tr>
+<tr>
+<td><strong>Attio</strong></td>
+<td>SaaS, muy flexible en modelo de datos, API + MCP; caro</td>
+<td>❌ Coste + closed source</td>
+</tr>
+<tr>
+<td><strong>HubSpot / Salesforce</strong></td>
+<td>Coste y complejidad muy superiores</td>
+<td>❌ Descartados</td>
+</tr>
+<tr>
+<td><strong>SuiteCRM</strong></td>
+<td>Fork de SugarCRM, PHP/MySQL, self-host gratis, AGPL, API limitada, UI envejecida</td>
+<td>❌ Inferior a EspoCRM en todos los criterios relevantes</td>
+</tr>
+<tr>
+<td><strong>Odoo CRM</strong></td>
+<td>§4</td>
+<td>❌ No como CRM comercial</td>
+</tr>
+<tr>
+<td><strong>Appwrite</strong></td>
+<td>BaaS: BD, auth, storage, funciones. <strong>No es un CRM</strong></td>
+<td>❌ Fuera de alcance (§5.1)</td>
+</tr>
+</tbody></table>
+<h3>5.1 Veredicto específico sobre Appwrite</h3>
+<table>
+<thead>
+<tr>
+<th>Necesidad</th>
+<th>¿Appwrite mejor que Twenty?</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empresas, personas, oportunidades, relaciones, hipótesis</td>
+<td>❌ Twenty: objetos custom + permisos + relaciones + vistas + API</td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td>❌ Twenty ya la trae (SSO en Organization)</td>
+</tr>
+<tr>
+<td>Ficheros</td>
+<td>❌ Twenty: campos <code>Files</code> + S3</td>
+</tr>
+<tr>
+<td>Lógica de servidor</td>
+<td>❌ Twenty: <em>logic functions</em> aisladas, junto a los datos, con permisos</td>
+</tr>
+<tr>
+<td>Orquestación de IA</td>
+<td>❌ Ni uno ni otro: eso es n8n o el workflow engine</td>
+</tr>
+<tr>
+<td>Aislamiento por cliente</td>
+<td>🟡 Appwrite multi-tenant; Twenty permisos por fila (Organization)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>RECOMENDACIÓN: eliminar Appwrite del plan.</strong> Sería la <strong>cuarta</strong> base de datos del ecosistema sin aportar nada que Twenty no tenga. Su único argumento (coste cero) es irrelevante frente al coste de una cuarta fuente de verdad.</p>
+<p>⚠️ <strong>Higiene asociada:</strong> desactivar el MCP de Appwrite en Pi (está activo con escritura remota y sin caso de uso). Ver R7 en <code>03</code>.</p>
+</blockquote>
+<hr>
+<h2>6. Solapamiento n8n ↔ Twenty — el punto que decide la arquitectura</h2>
+<table>
+<thead>
+<tr>
+<th>Capacidad</th>
+<th>n8n (Community)</th>
+<th>Twenty (Free Self-Hosted)</th>
+<th>Reparto propuesto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Programar jobs</td>
+<td>✅ <code>scheduleTrigger</code> (50 workflows)</td>
+<td>✅ Trigger <em>Schedule</em> (cron)</td>
+<td><strong>Twenty</strong> si toca datos del CRM; <strong>n8n</strong> para research externo</td>
+</tr>
+<tr>
+<td>Reaccionar a cambios del CRM</td>
+<td>✅ webhook + polling</td>
+<td>✅ trigger nativo de evento</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Escribir en el CRM</td>
+<td>✅ vía REST</td>
+<td>✅ nativo</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td><strong>Enviar email real (Gmail)</strong></td>
+<td>✅ nodo <code>gmail</code>, <strong>credencial ya existente</strong></td>
+<td>✅ requiere sync de email (permisos <code>Mail.ReadWrite</code>+<code>Mail.Send</code>+<code>Calendars.ReadWrite</code>)</td>
+<td><strong>n8n</strong> si se mantiene la credencial; <strong>Twenty</strong> si se conecta allí</td>
+</tr>
+<tr>
+<td>IA con prompts y herramientas</td>
+<td>✅ LangChain (<code>agent</code>, <code>lmChatOpenAi</code>)</td>
+<td>✅ agentes IA en workflows + chat + apps</td>
+<td><strong>Twenty</strong> (permisos + contexto del registro); <strong>n8n</strong> para RAG/vectorstore</td>
+</tr>
+<tr>
+<td><strong>Auditoría en Git</strong></td>
+<td>✅ <strong>ya implementado</strong> (snapshots + <code>logs/agent_runs/*.jsonl</code> + hash de plan + aprobación)</td>
+<td>⚠️ <em>record change logs</em> con 2 h de retención en Free</td>
+<td><strong>n8n</strong> conserva la ventaja</td>
+</tr>
+<tr>
+<td>Integraciones de terceros</td>
+<td>✅ 51 workflows activos, 123 totales</td>
+<td>Marketplace de apps</td>
+<td><strong>n8n</strong></td>
+</tr>
+<tr>
+<td>Cola / workers</td>
+<td>❌ sin Bull en Community</td>
+<td>✅ worker dedicado</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Secretos gestionados</td>
+<td>⚠️ credenciales por workflow, sin variables de instancia</td>
+<td>✅ credenciales + <code>ENCRYPTION_KEY</code> + rotación (Org)</td>
+<td><strong>Twenty</strong></td>
+</tr>
+<tr>
+<td>Reglas / ramas / código</td>
+<td>✅ <code>if</code>, <code>switch</code>, <code>code</code></td>
+<td>✅ ramas, iterador, JS</td>
+<td>Empate</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>REparto que evita duplicar:</strong>
+<strong>Twenty</strong> = fuente de verdad comercial + interfaz + automatizaciones que tocan datos del CRM + agentes IA con permisos.
+<strong>n8n</strong> = (a) email real con la credencial existente, (b) jobs de investigación/enriquecimiento programados que escriben vía API, (c) integraciones de terceros, (d) <strong>auditoría en Git y control de cambios</strong>, (e) plan B si las apps (alfa) fallan.
+<strong>Pi</strong> = operador humano-asistido vía MCP + skills oficiales.
+<strong>Supabase / Notion / Appwrite</strong> = ❌ <strong>fuera del camino comercial</strong>; retirada progresiva.</p>
+<p>⚠️ <strong>RIESGO evitado:</strong> si n8n sigue escribiendo en Notion y Twenty en paralelo, se rehace exactamente el problema detectado en <code>03</code> §5 (cuatro stores, ninguna fuente de verdad).</p>
+</blockquote>
+<hr>
+<h2>7. Matriz de decisión ponderada</h2>
+<blockquote>
+<p>Ponderación <strong>comercial primero</strong>: el encargo es explícito en que el éxito se mide en oportunidades y clientes.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th align="right">Peso</th>
+<th align="right">Twenty</th>
+<th align="right">EspoCRM</th>
+<th align="right">Odoo CRM</th>
+<th align="right">Pipedrive</th>
+<th align="right">Appwrite</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Encaje con pipeline comercial (objetos+Kanban+notas)</td>
+<td align="right">20</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>UX visual y velocidad de lectura</td>
+<td align="right">12</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">3</td>
+<td align="right">2</td>
+<td align="right">4</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>Automatización con IA integrada</td>
+<td align="right">12</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Integración con agentes (MCP, SDK, skills)</td>
+<td align="right">10</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">1</td>
+<td align="right">1</td>
+</tr>
+<tr>
+<td>Coste total a 12 meses (licencia + hosting)</td>
+<td align="right">12</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">5</td>
+<td align="right">5</td>
+<td align="right">1</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Coste marginal de <em>añadir</em> el componente</td>
+<td align="right">6</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>API y webhooks</td>
+<td align="right">8</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Extensibilidad / no ser reemplazable</td>
+<td align="right">6</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">3</td>
+<td align="right">3</td>
+<td align="right">1</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Lock-in del proveedor</td>
+<td align="right">5</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">1</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Licencia y riesgo legal</td>
+<td align="right">4</td>
+<td align="right"><strong>4</strong></td>
+<td align="right">4</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">1</td>
+<td align="right">4</td>
+</tr>
+<tr>
+<td>Riesgo operativo /Reverse engineering</td>
+<td align="right">3</td>
+<td align="right"><strong>4</strong></td>
+<td align="right">4</td>
+<td align="right">2</td>
+<td align="right">3</td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Madurez y comunidad</td>
+<td align="right">2</td>
+<td align="right"><strong>5</strong></td>
+<td align="right">3</td>
+<td align="right">4</td>
+<td align="right">3</td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td><strong>TOTAL (ponderado /100)</strong></td>
+<td align="right"><strong>100</strong></td>
+<td align="right"><strong>4,72</strong></td>
+<td align="right">3,47</td>
+<td align="right">3,21</td>
+<td align="right">2,55</td>
+<td align="right">1,79</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>Método:</strong> la matriz no sustituye al razonamiento; lo ordena. Twenty gana en los criterios de mayor peso y <strong>pierde sólo en hosting (4 vs 5) y consumo de licencia</strong>, ambos resolubles.</p>
+</blockquote>
+<hr>
+<h2>8. Veredicto final</h2>
+<blockquote>
+<h3>✅ <strong>Adoptar Twenty como núcleo del Business Engine.</strong></h3>
+<p><strong>Condiciones:</strong></p>
+<ol>
+<li><strong>Fuente de verdad comercial única</strong> en Twenty. Supabase, Notion y Appwrite salen del camino comercial (retirada progresiva, <code>03</code> §5).</li>
+<li><strong>La capa FOODAY Intelligence se construye como app de Twenty</strong> (objetos custom + logic functions + front components + skills), <strong>no</strong> como servicio aparte ni base de datos aparte.</li>
+<li><strong>n8n se conserva</strong> con un alcance estrechado: email real, jobs externos, integraciones de terceros y <strong>registro de auditoría en Git</strong>. Se le <strong>retiran</strong> los workflows que escriben en Notion para uso comercial.</li>
+<li><strong>Appwrite fuera del plan</strong>; desactivar su MCP en Pi.</li>
+<li><strong>Despliegue:</strong> ver D-01 en <code>10</code> §7 (Cloud Pro para validar rápido vs. self-hosted en el VPS). En cualquier caso, <strong>proyecto Compose nuevo</strong>, sin tocar <code>root</code> ni <code>odoo-v3ro</code>.</li>
+<li><strong>Datos de mercado:</strong> <code>exa</code> + <code>people-data-labs</code> como fuentes de intelligence (no scraping).</li>
+</ol>
+<p><strong>¿Desarrollar alguna pieza propia?</strong> — Sí, <strong>tres piezas</strong>, todas dentro de Twenty y sin base de datos propia:</p>
+<ul>
+<li>La <strong>app FOODAY</strong> (paquete TS): scoring, qualifying, detección de señales, skills operativas y los front components de <em>Daily Actions</em> y <em>Development Status</em>.</li>
+<li>El <strong>connector n8n ↔ Twenty</strong> (API/webhooks + snapshot en Git).</li>
+<li>La <strong>biblioteca de prompts y conocimiento</strong> (reutilizando <code>fooday-intelligence-core/knowledge</code> y <code>agents</code>), versionada y publicada como <em>skills</em> de la app.</li>
+</ul>
+<p><strong>¿Adaptar otro proyecto?</strong> — <strong>Appwrite: no.</strong> <strong>Odoo CRM: no como CRM comercial</strong> (sí como ERP del cliente). <strong>EspoCRM: plan B</strong>, no núcleo.</p>
+<p><strong>⚠️ Condición de reversibilidad:</strong> la decisión se somete a revisión al final de la Fase 2. Si tras 20 empresas investigadas el pipeline no produce ≥10 oportunidades cualificadas, el problema es el <strong>segmento o la propuesta comercial</strong>, no el CRM. Ese es el punto de control que evita que este proyecto se convierta en 12 meses de infraestructura.</p>
+</blockquote>
+<p><strong>Siguiente paso:</strong> requiere las decisiones D-01…D-07 de <code>10_RISKS_AND_COSTS.md</code> §7 y la aprobación explícita del responsable.</p>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

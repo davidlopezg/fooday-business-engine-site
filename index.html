@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inicio · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Inicio</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<h1>FOODAY Business Engine</h1>
+<p>Motor comercial de FOODAY: investigar empresas, detectar su problema, encontrar
+la vía de acceso, gestionar el pipeline y cerrar clientes.</p>
+<blockquote>
+<p><strong>Estado:</strong> Fase 1 en curso. Auditoría de Fase 0 completada el 2026-12-07.
+<strong>El sistema todavía no está desplegado</strong>: no hay workspace de Twenty conectado.</p>
+</blockquote>
+<hr>
+<h2>Qué hay aquí</h2>
+<table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>docs/business-engine/</code></td>
+<td><strong>Auditoría de Fase 0</strong> (10 documentos). Empezar por <code>01_PROJECT_VISION.md</code> y <code>04_CRM_EVALUATION.md</code></td>
+</tr>
+<tr>
+<td><code>apps/fooday/</code></td>
+<td>App de Twenty con la capa FOODAY: 8 objetos, 190 campos, 22 relaciones</td>
+</tr>
+<tr>
+<td><code>scripts/</code></td>
+<td>Generadores reproducibles del esquema y utilidades de plataforma</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Arquitectura en una línea</h2>
+<ul>
+<li><strong>Twenty CRM</strong> = fuente de verdad comercial (empresas, personas, pipeline, contratos).</li>
+<li><strong>n8n</strong> = email real, jobs externos, integraciones de terceros y <strong>registro de auditoría en Git</strong>.</li>
+<li><strong>Pi</strong> = operador humano-asistido vía el servidor MCP nativo de Twenty.</li>
+<li><strong>App <code>fooday</code></strong> = la lógica propia: scoring, cualificación, señales, skills.</li>
+<li>❌ <strong>Appwrite, Supabase y Notion quedan fuera del camino comercial.</strong></li>
+</ul>
+<p>Detalle y justificación: <code>docs/business-engine/05_TARGET_ARCHITECTURE.md</code>.</p>
+<hr>
+<h2>Puesta en marcha</h2>
+<h3>App</h3>
+<pre><code class="language-bash">cd apps/fooday
+yarn install
+yarn typecheck
+yarn twenty app build
+</code></pre>
+<h3>Conectar un workspace (requiere la decisión D-01)</h3>
+<pre><code class="language-bash">twenty auth login --url https://&lt;workspace&gt; --name dev
+twenty app apply --create
+</code></pre>
+<h3>Regenerar el esquema</h3>
+<pre><code class="language-bash">scripts/schema-fields.sh 4                     # campos (CLI oficial)
+node scripts/schema-fields-collisions.mjs      # campos con colisión de nombre
+node scripts/schema-relations.mjs              # relaciones (ambos lados)
+</code></pre>
+<hr>
+<h2>Notas de plataforma (Android/Termux)</h2>
+<table>
+<thead>
+<tr>
+<th>Limitación</th>
+<th>Solución</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Android no soporta <strong>enlaces duros</strong> (<code>fs.link()</code>), que es como el CLI de Twenty publica las definiciones</td>
+<td><code>scripts/fs-link-shim.cjs</code> degrada <code>link()</code> a <code>copyFile()</code>. Exportar <code>NODE_OPTIONS=&quot;--require &lt;ruta&gt;/scripts/fs-link-shim.cjs&quot;</code></td>
+</tr>
+<tr>
+<td><code>tsgo</code> (<code>@typescript/native-preview</code>) no tiene binario para <code>android-arm64</code></td>
+<td><code>yarn typecheck</code> usa <code>tsc</code>; <code>yarn typecheck:fast</code> mantiene <code>tsgo</code> para CI</td>
+</tr>
+<tr>
+<td><code>twenty local start</code> <strong>exige Docker</strong>, no disponible aquí</td>
+<td>Entorno local inviable: se usa Twenty Cloud o el VPS</td>
+</tr>
+<tr>
+<td>El CLI se publica globalmente en npm; <code>npm update -g twenty</code> sobrescribe el shim</td>
+<td>El shim vive en este repo, no en el paquete global</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>Reglas del proyecto</h2>
+<ol>
+<li><strong>Nada se envía sin aprobación humana</strong>, y la aprobación vive en el CRM (no en n8n).</li>
+<li><strong>Una sola fuente de verdad</strong>: Twenty. Supabase/Notion/Appwrite, fuera del camino comercial.</li>
+<li><strong>El esquema se declara en Git</strong>, nunca a mano en la UI.</li>
+<li><strong>Sin scraping</strong> para inteligencia de mercado: sólo APIs (Exa, People Data Labs).</li>
+<li><strong>No se toca</strong> <code>root-n8n-1</code>, <code>root-traefik-1</code> ni <code>odoo-v3ro-*</code> en el VPS.</li>
+<li><strong>Las oportunidades no se borran</strong>: se archivan con motivo, aprendizaje y fecha de revisión.</li>
+<li>El éxito se mide en <strong>oportunidades y clientes</strong>, no en agentes ni workflows.</li>
+</ol>
+<hr>
+<h2>Documentos</h2>
+<table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>01_PROJECT_VISION.md</code></td>
+<td>Objetivo, áreas, pipeline de 9 etapas, principios</td>
+</tr>
+<tr>
+<td><code>02_CURRENT_ARCHITECTURE.md</code></td>
+<td>Estado real verificado y activos reutilizables</td>
+</tr>
+<tr>
+<td><code>03_TECHNICAL_AUDIT.md</code></td>
+<td>Auditoría técnica, secretos, bloqueos</td>
+</tr>
+<tr>
+<td><code>04_CRM_EVALUATION.md</code></td>
+<td>Twenty vs. EspoCRM vs. Odoo vs. alternativas + veredicto</td>
+</tr>
+<tr>
+<td><code>05_TARGET_ARCHITECTURE.md</code></td>
+<td>Arquitectura objetivo y fuentes de verdad</td>
+</tr>
+<tr>
+<td><code>06_DATA_MODEL.md</code></td>
+<td>Modelo de datos + <strong>estado real del esquema declarado</strong></td>
+</tr>
+<tr>
+<td><code>07_AGENT_ARCHITECTURE.md</code></td>
+<td>Los 15 agentes: contrato, coste, límites y pruebas</td>
+</tr>
+<tr>
+<td><code>08_IMPLEMENTATION_ROADMAP.md</code></td>
+<td>Fases 0–6 con issues</td>
+</tr>
+<tr>
+<td><code>09_ACCEPTANCE_CRITERIA.md</code></td>
+<td>Criterios de aceptación y puertas de calidad</td>
+</tr>
+<tr>
+<td><code>10_RISKS_AND_COSTS.md</code></td>
+<td>Riesgos, marco legal, costes y decisiones pendientes</td>
+</tr>
+</tbody></table>
+
+<h2>Documentación</h2>
+<a class="card" href="vision.html"><h3>Visión del proyecto</h3><p>Objetivo empresarial, las cuatro áreas del sistema, el pipeline de 9 etapas y los principios de arquitectura.</p></a>
+<a class="card" href="crm.html"><h3>Evaluación del CRM</h3><p>Twenty frente a EspoCRM, Odoo CRM y alternativas: coste, licencia, API, automatización e integración con agentes.</p></a>
+<a class="card" href="arquitectura.html"><h3>Arquitectura objetivo</h3><p>Reparto de responsabilidades, fuentes de verdad por tipo de información, flujos principales e integraciones.</p></a>
+<a class="card" href="roadmap.html"><h3>Roadmap</h3><p>Fases 0 a 6 con trabajo técnico, dependencias, issues, riesgos, pruebas y resultado demostrable.</p></a>
+<a class="card" href="criterios.html"><h3>Criterios de aceptación</h3><p>Qué significa terminado y qué significa funciona: puertas de calidad por fase, pruebas y criterios de parada.</p></a>
+<div class="note"><strong>Alcance de esta publicación.</strong> Se publican la visión, la
+evaluación del CRM, la arquitectura objetivo, el roadmap y los criterios de aceptación.
+Quedan fuera, por contener datos de infraestructura y hallazgos de credenciales:
+el inventario del estado actual, la auditoría técnica, el modelo de datos y el registro
+de riesgos y costes. Esos documentos viven en el repositorio privado.</div>
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arquitectura objetivo · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Arquitectura objetivo</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html" class="here">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<h1>05 · Arquitectura Objetivo</h1>
+<blockquote>
+<p><strong>Fecha:</strong> 2026-12-07
+<strong>Estado:</strong> propuesta. Requiere aprobación de las decisiones D-01…D-07 (<code>10</code> §7) antes de ejecutar la Fase 1.
+<strong>Principio rector:</strong> una fuente de verdad por tipo de información. Todo lo que no tiene un dueño explícito no se construye.</p>
+</blockquote>
+<hr>
+<h2>1. Vista de conjunto</h2>
+<pre><code>┌──────────────────────────────────────────────────────────────────────────────┐
+│                            PERSONA (David)                                  │
+│                     Pi + skills oficiales de Twenty                          │
+└───────────────┬──────────────────────────────────────────────────────────────┘
+                │  MCP (OAuth) · https://&lt;workspace&gt;/mcp
+                │  + skills: create-app, develop-app, manage-app, use-twenty-mcp
+                ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                    TWENTY  =  FUENTE DE VERDAD COMERCIAL                     │
+│                                                                              │
+│  Core:  Company · Person · Opportunity · Task · Note                        │
+│  Custom: Stage · Signal · Hypothesis · Relationship · AccessStrategy ·       │
+│          Proposal · Engagement · Contract                                    │
+│  Vista: Kanban (pipeline) · Tabla (empresas, relaciones) · Calendario       │
+│  Dashboards: Business Overview                                              │
+│  Apps:    &quot;fooday&quot; (nuestra app) → logic functions · front components ·      │
+│           skills · agents                                                     │
+│  IA:      Chatbot · agentes IA en workflows · proveedor openai-compatible    │
+│           (OpenRouter / MiniMax)                                            │
+│  API:     REST /rest/ · GraphQL /graphql/ · Metadata /rest/metadata/        │
+│  Webhooks: POST en create/update/delete de todo objeto                       │
+└────────┬──────────────────────────────────────┬──────────────────────────────┘
+         │ API REST / webhooks (escritura)      │ webhook / MCP (lectura)
+         ▼                                      ▼
+┌────────────────────────────┐   ┌──────────────────────────────────────────┐
+│            n8n             │   │        APPWRITE · SUPABASE · NOTION      │
+│  (Community, 51 workflows   │   │        ← FUERA DEL CAMINO COMERCIAL     │
+│   activos, en el VPS)       │   │   Se retiran progresivamente (03 §5)    │
+│                            │   └──────────────────────────────────────────┘
+│  Alcance estrechado:       │
+│   • envío de email real    │
+│     (Gmail, credencial ya  │
+│      existente)            │
+│   • jobs externos de       │
+│     investigación (cron)   │
+│   • integraciones terceros │
+│   • REGISTRO DE AUDITORÍA   │
+│     EN GIT (fooday-n8n)     │
+└────────────┬───────────────┘
+             │ HTTP a APIs de terceros
+             ▼
+┌──────────────────────────────────────────────────────────────────────────────┐
+│  Fuentes de inteligencia de mercado (dentro de Twenty, vía apps):           │
+│   • exa (búsqueda estructurada)  $0.007/búsqueda                          │
+│   • people-data-labs (+30 campos) $0.075/empresa · $0.15/persona           │
+│   • manual / fuentes oficiales (Registro Mercantil, BORME)                    │
+└──────────────────────────────────────────────────────────────────────────────┘
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Nota de truthful-ness:</strong> este diagrama <strong>no está desplegado</strong>. Describe el objetivo tras aprobar D-01…D-07.</p>
+</blockquote>
+<hr>
+<h2>2. Reparto de responsabilidades</h2>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Responsabilidad</th>
+<th><strong>No</strong> es responsable de</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Twenty</strong></td>
+<td>Fuente de verdad comercial; interfaz de trabajo; automatizaciones que tocan datos del CRM; agentes IA con permisos; dashboards</td>
+<td>Envío de email masivo; integración con terceros sin app</td>
+</tr>
+<tr>
+<td><strong>App <code>fooday</code></strong> (paquete TS sobre <code>twenty-sdk</code>)</td>
+<td>Lógica de negocio FOODAY: scoring, qualifying, detección de señales, plantillas de hipótesis, skills operativas, front components de <em>Daily Actions</em> y <em>Development Status</em></td>
+<td>Almacenar datos fuera de Twenty; enviar nada</td>
+</tr>
+<tr>
+<td><strong>n8n</strong></td>
+<td>Email real; jobs externos programados; integraciones de terceros; <strong>registro de auditoría en Git</strong></td>
+<td>Ser el CRM; guardar la verdad comercial; decidir a quién se escribe</td>
+</tr>
+<tr>
+<td><strong>Pi</strong></td>
+<td>operatedor humano-asistido: análisis, priorización, redacción, decisión, mantenimiento</td>
+<td>Escribir en el CRM sin control (todas las escrituras, vía tool, dejan traza)</td>
+</tr>
+<tr>
+<td><strong><code>fooday-n8n</code></strong></td>
+<td>Versionado de workflows, plan/diff/aprobación, logs de ejecución, auditoría</td>
+<td>Orquestar lógica de negocio</td>
+</tr>
+<tr>
+<td><strong><code>fooday-intelligence-core</code></strong></td>
+<td>Biblioteca de prompts, skills y conocimiento (<code>knowledge/</code>, <code>agents/</code>); sede de la memoria</td>
+<td>Almacenar datos del pipeline</td>
+</tr>
+<tr>
+<td><strong><code>fooday-productivity</code></strong></td>
+<td>Sistema personal de productividad (separado)</td>
+<td>CRM</td>
+</tr>
+<tr>
+<td><strong>Supabase / Notion / Appwrite</strong></td>
+<td>—</td>
+<td><strong>Nada del camino comercial</strong></td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Fuentes de verdad por tipo de información</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo de información</th>
+<th><strong>Fuente de verdad</strong></th>
+<th>Réplica / consumidor</th>
+<th>Nunca en</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empresas (perfil, sector, tamaño)</td>
+<td><code>Company</code> de Twenty</td>
+<td>PDL/Exa como <em>enriquecimiento</em></td>
+<td>Notion, Supabase, Appwrite</td>
+</tr>
+<tr>
+<td>Personas y decisores</td>
+<td><code>Person</code> de Twenty</td>
+<td>PDL, LinkedIn</td>
+<td>Notion, Supabase</td>
+</tr>
+<tr>
+<td><strong>Pipeline comercial</strong></td>
+<td><code>Opportunity</code> de Twenty (etapa, score, motivo, próxima acción, revisión)</td>
+<td>Dashboards, n8n (lectura)</td>
+<td>Notion, Supabase</td>
+</tr>
+<tr>
+<td><strong>Relaciones y prescriptores</strong></td>
+<td><code>Relationship</code> (custom)</td>
+<td>Mapa de relaciones</td>
+<td>Notion</td>
+</tr>
+<tr>
+<td><strong>Hipótesis de valor</strong></td>
+<td><code>Hypothesis</code> (custom)</td>
+<td>Propuestas, diagnóstico</td>
+<td>Notion, Supabase</td>
+</tr>
+<tr>
+<td>Señales de mercado</td>
+<td><code>Signal</code> (custom)</td>
+<td>Scoring</td>
+<td>Notion</td>
+</tr>
+<tr>
+<td>Estrategia de acceso</td>
+<td><code>AccessStrategy</code> (custom)</td>
+<td>Comunicación</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Propuestas comerciales</td>
+<td><code>Proposal</code> (custom) + <code>Note</code></td>
+<td>Firma</td>
+<td><code>fooday-productivity</code> (<code>propuestas</code>)</td>
+</tr>
+<tr>
+<td>Conversaciones, mensajes</td>
+<td><code>Note</code> + <code>Task</code> + sync de email</td>
+<td><code>last-contact</code> app</td>
+<td>Bandeja sin registrar</td>
+</tr>
+<tr>
+<td>Clientes y servicios</td>
+<td><code>Company</code> (<code>isCustomer</code>) + <code>Contract</code>/<code>Engagement</code> (custom)</td>
+<td>Ingresos recurrentes</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Histórico de automatizaciones</strong></td>
+<td><strong>Git</strong> (<code>fooday-n8n/backups</code> + <code>logs/agent_runs/*.jsonl</code>)</td>
+<td>Auditoría</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Tareas personales / productividad</strong></td>
+<td><code>fooday-productivity</code> + Supabase <code>david-productividad</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ERP del cliente (Sol de Nit)</td>
+<td><strong>Odoo</strong> (<code>odoo-v3ro</code>)</td>
+<td>Lectura vía API</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Conocimiento y prompts</td>
+<td><code>fooday-intelligence-core/knowledge</code> + <code>agents</code> + <code>skills</code></td>
+<td>Inyectado en la app de Twenty</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Regla dura de la Fase 1:</strong> al empezar la Fase 1, <strong>ningún workflow n8n escribe en Notion para uso comercial</strong>. Los workflows que lo hacen pasan a escribir en Twenty por API/webhook, o se desactivan. Sin esta regla, la fuente de verdad queda ambigua desde el día uno.</p>
+</blockquote>
+<hr>
+<h2>4. Flujos principales</h2>
+<h3>4.1 Descubrimiento e investigación</h3>
+<pre><code>[n8n · cron]  →  llama a Exa / PDL  →  escribe Company + Signal vía API de Twenty
+                       ↓
+[Twenty · workflow]  evento company.created  →  dispara PROBLEM DETECTOR (IA, permisos)
+                       ↓
+                crea Hypothesis + actualiza score  →  REQUALIFICATION AGENT
+                       ↓
+                si score ≥ umbral  →  crea Opportunity en etapa CUALIFICADA
+</code></pre>
+<h3>4.2 Acceso y relación</h3>
+<pre><code>[Twenty · workflow]  opportunity.stage = ACCESO IDENTIFICADO
+        →  RELATIONSHIP FINDER (PDL / LinkedIn app)  →  crea Person + Relationship
+        →  REFERRAL AGENT  →  marca prescriptor
+        →  AccessStrategy  (canal, mensaje, argumento, fecha)
+</code></pre>
+<h3>4.3 Comunicación con aprobación (<strong>regla dura: nada sale sin aprobación humana</strong>)</h3>
+<pre><code>[Pi o Twenty · IA]  redacta borrador  →  guarda en Note (estado: PENDIENTE_APROBACION)
+        ↓
+[Twenty · workflow]  record event (Note/Task)  →  crea Task &quot;Revisar y aprobar&quot; (asignada a David)
+        ↓
+[David]  revisa en Twenty  →  marca Task como hecha  (queda traza en record change logs)
+        ↓
+[n8n · webhook]  evento task.updated  →  comprueba aprobación  →  envía email (nodo gmail)
+        ↓
+[n8n]  registra ejecución en logs/agent_runs/*.jsonl  +  snapshot del workflow en Git
+</code></pre>
+<blockquote>
+<p>💡 Por qué la aprobación vive en <strong>Twenty</strong> y no en n8n: el registro de aprobación (quién, cuándo, qué borrador) queda en el CRM, que es donde ya vive la verdad. n8n sólo <strong>ejecuta</strong> lo aprobado. Es más auditable y evita dos fuentes de &quot;estado de aprobación&quot;.</p>
+</blockquote>
+<h3>4.4 Seguimiento y respuesta</h3>
+<pre><code>[n8n · cron diario]  consulta Opportunities con próxima acción vencida (API)
+        →  FOLLOW-UP AGENT propone acción  →  crea Task en Twenty
+        ↓
+[Twenty · workflow]  evento note.created (email entrante)  →  RESPONSE MANAGER clasifica
+        →  actualiza Opportunity (stage, motivo)  →  genera Task de próxima acción
+</code></pre>
+<h3>4.5 Reunión y propuesta</h3>
+<pre><code>[Twenty]  reunión agendada (Calendar sync o Task tipo reunión)
+        →  MEETING PREPARATION AGENT  →  dossier (empresa, hipótesis, Contacto, guion)
+        →  tras la reunión: notas → BUSINESS DIAGNOSIS AGENT → PROPOSAL AGENT
+        →  Proposal (custom) en estado BORRADOR →  revisión humana → PROPUESTA_ENVIADA
+</code></pre>
+<h3>4.6 Cliente y recurrencia</h3>
+<pre><code>Opportunity.stage = CLIENTE  →  crea Company.isCustomer + Contract
+        →  CUSTOMER SUCCESS AGENT  →  Task de seguimiento + registro de resultados
+        →  GROWTH AGENT  →  detecta nueva necesidad → crea Opportunity (stage DETECTADA,
+           source = AMPLIAZION)  →  ciclo de recurrencia
+</code></pre>
+<hr>
+<h2>5. Opciones de despliegue</h2>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Ventajas</th>
+<th>Inconvenientes</th>
+<th>Coste</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Twenty Cloud Pro</strong></td>
+<td>Inmediato, cero infraestructura, API y webhooks incluidos, MCP con OAuth</td>
+<td>Datos en el proveedor; 9 $/usuario/mes</td>
+<td>9–27 €/mes</td>
+</tr>
+<tr>
+<td><strong>B. Self-hosted en el VPS Hostinger</strong></td>
+<td>Gratis (Free = todas las funciones Pro), <strong>IA con claves propias</strong>, control total, dominio propio</td>
+<td>+4 servicios (server, worker, postgres, redis); requiere SSH y <strong>verificar RAM/CPU</strong>; riesgo de interferir con el trabajo de Odoo</td>
+<td>≈ 0 € licencia + hosting marginal</td>
+</tr>
+<tr>
+<td><strong>C. VPS nuevo</strong></td>
+<td>Aislamiento total</td>
+<td>Coste mensual (≈5–10 €/mes VPS decente), gestión</td>
+<td>5–10 €/mes + tiempo</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>RECOMENDACIÓN (D-01, requiere aprobación):</strong></p>
+<ul>
+<li><strong>Fase 1–2 (validación):</strong> <strong>Opción A — Twenty Cloud Pro.</strong> Motivo: es la <strong>única opción ejecutable hoy</strong> (no hay Docker local ni SSH al VPS), y su coste (9–27 €/mes) es irrelevante frente al valor de validar la hipótesis comercial en semanas, no meses. Toda la lógica developed (app, workflows, n8n) es <strong>portable</strong>: la API y los webhooks son los mismos en self-hosted.</li>
+<li><strong>Fase 3+ (consolidación):</strong> migrar a <strong>Opción B</strong> (self-hosted en el VPS) una vez (a) se conceda acceso SSH, (b) se verifique que el VPS tiene RAM suficiente <strong>sin</strong> comprometer Odoo, y (c) la propuesta comercial esté validada. La migración se hace con la API (mismo esquema por tenant) y CSV.</li>
+</ul>
+<p>⚠️ <strong>RIESGO de la Opción A:</strong> dependencia del proveedor durante la fase de validación. Mitigación: exportarmensajes y objetos mensualmente; la API es la misma; el coste es bajo; y el uso de la fase de validación es precisamente para decidir.</p>
+<p>❓ <strong>DECISIÓN PENDIENTE (D-01):</strong> A, B o C. Recomendación: A ahora, B después.</p>
+</blockquote>
+<hr>
+<h2>6. Integraciones necesarias (inventario con estado)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Integración</th>
+<th>Dirección</th>
+<th>Mecanismo</th>
+<th>Estado</th>
+<th>Coste</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I1</td>
+<td>Pi ↔ Twenty</td>
+<td>lectura/escritura</td>
+<td><strong>MCP nativo</strong> <code>{url}/mcp</code> (OAuth)</td>
+<td>🔴 No configurado</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I2</td>
+<td>Skills oficiales de Twenty en Pi</td>
+<td>—</td>
+<td><code>npx skills add .../tree/agent-skills</code></td>
+<td>🔴 Pendiente</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I3</td>
+<td>Twenty → n8n</td>
+<td>eventos</td>
+<td><strong>Webhook</strong> de Twenty → <code>respondToWebhook</code> de n8n</td>
+<td>🟡 Diseñado</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I4</td>
+<td>n8n → Twenty</td>
+<td>escritura</td>
+<td><strong>REST</strong> <code>/rest/</code> + Metadata API</td>
+<td>🟡 Diseñado</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I5</td>
+<td>Exa (búsqueda)</td>
+<td>lectura</td>
+<td>app <code>exa</code> de Twenty</td>
+<td>🔴 Pendiente</td>
+<td>$0.007/búsqueda</td>
+</tr>
+<tr>
+<td>I6</td>
+<td>People Data Labs (enriquecimiento)</td>
+<td>lectura/escritura</td>
+<td>app <code>people-data-labs</code></td>
+<td>🔴 Pendiente</td>
+<td>$0.075/empresa · $0.15/persona</td>
+</tr>
+<tr>
+<td>I7</td>
+<td>Gmail (envío)</td>
+<td>escritura</td>
+<td>nodo <code>gmail</code> de n8n (credencial <strong>ya existente</strong>)</td>
+<td>🟢 <strong>Disponible</strong></td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I8</td>
+<td>Gmail/Calendar (lectura)</td>
+<td>lectura</td>
+<td><code>gog</code> CLI (sin tokens) <strong>o</strong> sync nativo de Twenty</td>
+<td>🔴 <strong>Bloqueado</strong> (OAuth)</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I9</td>
+<td>Google Contacts</td>
+<td>lectura</td>
+<td>credencial <code>googleContactsOAuth2Api</code> <strong>ya existente</strong> en n8n</td>
+<td>🟢 Disponible</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I10</td>
+<td>LinkedIn</td>
+<td>lectura</td>
+<td>app <code>linkedin</code> de Twenty (vía Unipile)</td>
+<td>⚪ No priorizado</td>
+<td>7 $/mes/cuenta</td>
+</tr>
+<tr>
+<td>I11</td>
+<td>Last contact (seguimiento)</td>
+<td>lectura</td>
+<td>app <code>last-contact</code> de Twenty</td>
+<td>🔴 Requiere I8</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I12</td>
+<td>Registro de auditoría</td>
+<td>escritura</td>
+<td><code>fooday-n8n</code> CLI → Git</td>
+<td>🟢 <strong>Disponible</strong> (tras arreglar la API key)</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I13</td>
+<td>GitHub (issues, docs, CI)</td>
+<td>lectura/escritura</td>
+<td><code>gh</code> CLI autenticado</td>
+<td>🟢 Disponible</td>
+<td>0 €</td>
+</tr>
+<tr>
+<td>I14</td>
+<td>Odoo (datos de cliente)</td>
+<td>lectura</td>
+<td><code>odooApi</code> (credencial existente en n8n)</td>
+<td>⚪ Fuera de alcance comercial</td>
+<td>0 €</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. Decisiones de diseño que quedan fijadas</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decisión</th>
+<th>Motivo</th>
+<th>Alternativa descartada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>D-A</strong></td>
+<td>Twenty es la <strong>única</strong> fuente de verdad comercial</td>
+<td>4 stores hoy; el problema es la ambigüedad</td>
+<td>Mantener Notion como store</td>
+</tr>
+<tr>
+<td><strong>D-B</strong></td>
+<td>La capa FOODAY Intelligence es una <strong>app de Twenty</strong>, no un servicio</td>
+<td>Sin 4ª base de datos; hereda permisos, versionado, UI</td>
+<td>Servicio Python aparte</td>
+</tr>
+<tr>
+<td><strong>D-C</strong></td>
+<td>n8n <strong>no</strong> decide a quién se escribe; ejecuta lo aprobado en Twenty</td>
+<td>Trazabilidad de la aprobación en el CRM</td>
+<td>Aprobación dentro de n8n</td>
+</tr>
+<tr>
+<td><strong>D-D</strong></td>
+<td>Reglas, prompts y skills en <strong>Git</strong> (repo nuevo) y publicados como skills de la app</td>
+<td>Versionado, revisable, auditable</td>
+<td>Reglas sólo en la UI</td>
+</tr>
+<tr>
+<td><strong>D-E</strong></td>
+<td><strong>Nada de scraping</strong> para inteligencia de mercado</td>
+<td>Verificado: Google bloquea, Bing falla en ES, DDG/Mojeek con captcha</td>
+<td>Scraping propio</td>
+</tr>
+<tr>
+<td><strong>D-D</strong></td>
+<td><strong>Appwrite fuera</strong></td>
+<td>Duplicaría el modelo de datos</td>
+<td>Appwrite como backend del pipeline</td>
+</tr>
+<tr>
+<td><strong>D-F</strong></td>
+<td><strong>Un solo canal de correo</strong></td>
+<td>Dos sincronizaciones ⇒ duplicados y doble &quot;último contacto&quot;</td>
+<td>Gmail en n8n <strong>y</strong> en Twenty</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. Decisiones pendientes que bloquean la ejecución</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decisión</th>
+<th>Recomendación</th>
+<th>Bloquea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>D-01</strong></td>
+<td>¿Dónde alojar Twenty?</td>
+<td><strong>A (Cloud Pro) ahora, B (self-hosted VPS) tras validar</strong></td>
+<td>Fase 1</td>
+</tr>
+<tr>
+<td><strong>D-02</strong></td>
+<td>¿Fuente de datos de mercado?</td>
+<td><strong>Exa + PDL</strong> (~$1.64 por 20 empresas)</td>
+<td>Fase 3 y primer resultado</td>
+</tr>
+<tr>
+<td><strong>D-03</strong></td>
+<td>¿Appwrite?</td>
+<td><strong>Fuera del plan</strong>; desactivar su MCP</td>
+<td>—inmediato</td>
+</tr>
+<tr>
+<td><strong>D-04</strong></td>
+<td>¿Dónde viven <em>Daily Actions</em> y <em>Development Status</em>?</td>
+<td><strong>Front components</strong> de la app <code>fooday</code> en Twenty</td>
+<td>Fase 2/3</td>
+</tr>
+<tr>
+<td><strong>D-05</strong></td>
+<td>¿Canal de correo maestro: n8n o Twenty?</td>
+<td><strong>Twenty</strong> para lectura+registro; <strong>n8n</strong> para envío</td>
+<td>Fase 4</td>
+</tr>
+<tr>
+<td><strong>D-06</strong></td>
+<td>¿Dónde reside el repo de Business Engine?</td>
+<td><strong>Repo nuevo privado <code>fooday-business-engine</code></strong> (o <code>docs/business-engine</code> en <code>fooday-intelligence-core</code>)</td>
+<td>Fase 1</td>
+</tr>
+<tr>
+<td><strong>D-07</strong></td>
+<td>¿Presupuesto de APIs e IA?</td>
+<td>Ver <code>10</code> §5</td>
+<td>Fase 3</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>D-04 (detalle):</strong> <em>Daily Actions</em> y <em>Development Status</em> son las dos superficies que la mayoría de CRMs no cubren. Se implementan como <strong>front components</strong> (React sandboxeado) dentro de la app de Twenty: <code>Daily Actions</code> consulta Opportunities con próxima acción vencida y devuelve una lista; <code>Development Status</code> consulta GitHub (issues/PRs) y n8n (workflows) vía <em>logic functions</em> y devuelve el panel. <strong>Ambas son lecturas, no存货 fuentes de verdad.</strong></p>
+</blockquote>
+<hr>
+<h2>9. Límites explícitos de esta arquitectura</h2>
+<ol>
+<li><strong>No se crea ninguna base de datos nueva.</strong></li>
+<li><strong>No se crea un CRM propio.</strong></li>
+<li><strong>No se crea una interfaz paralela al CRM</strong> (sólo dos front components justificados, D-04).</li>
+<li><strong>No se escriben credenciales en Git.</strong></li>
+<li><strong>No se envían comunicaciones externas sin aprobación humana registrada en el CRM.</strong></li>
+<li><strong>No se toca <code>root-n8n-1</code>, <code>root-traefik-1</code> ni <code>odoo-v3ro-*</code>.</strong></li>
+<li><strong>No se hace scraping para inteligencia de mercado.</strong></li>
+<li><strong>No se implementan los 15 agentes de golpe</strong>: se implementan por fases, sólo los que tienen entrada, salida, coste y prueba definidos (§7 de <code>07_AGENT_ARCHITECTURE.md</code>).</li>
+</ol>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

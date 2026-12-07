@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Criterios de aceptación · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Criterios de aceptación</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html" class="here">Criterios de aceptación</a></nav>
+<h1>09 · Criterios de Aceptación</h1>
+<blockquote>
+<p><strong>Fecha:</strong> 2026-12-07
+<strong>Función:</strong> definir qué significa «terminado» y qué significa «funciona». Sin esto, un proyecto se mide por líneas de código (que es exactamente el fallo que este sistema debe evitar).
+<strong>Regla base del encargo:</strong> <em>«No considerar terminado un trabajo porque compile.»</em></p>
+</blockquote>
+<hr>
+<h2>1. Definiciones globales</h2>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Hecho</strong></td>
+<td>Existe y se puede demostrar</td>
+</tr>
+<tr>
+<td><strong>Funciona</strong></td>
+<td>Se ha ejecutado con datos reales y ha producido el resultado esperado</td>
+</tr>
+<tr>
+<td><strong>Terminado</strong></td>
+<td>Funciona + pasa sus pruebas + está documentado + es reversible + alguien lo ha validado en su uso real</td>
+</tr>
+<tr>
+<td><strong>Aceptado</strong></td>
+<td>Terminado + validado por el responsable con criterio de negocio</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Regla:</strong> una functionality no pasa de <em>hecho</em> a <em>terminado</em> sin <strong>prueba ejecutada y registrada</strong> (log, captura o salida del test). Un issue sin evidencia de prueba se queda abierto.</p>
+</blockquote>
+<hr>
+<h2>2. Puertas de calidad por fase</h2>
+<h3>2.1 Puerta Fase 1 — CRM operativo</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Cómo se verifica</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-1.1</td>
+<td>El workspace de Twenty existe y responde</td>
+<td><code>GET /rest/settings</code> con la API key → 200</td>
+<td>salida del comando</td>
+</tr>
+<tr>
+<td>AC-1.2</td>
+<td>La API key tiene rol que cubre Core <strong>y</strong> Metadata</td>
+<td><code>GET /rest/metadata/objects</code> → 200</td>
+<td>salida</td>
+</tr>
+<tr>
+<td>AC-1.3</td>
+<td>Los 5 objetos custom existen con sus campos</td>
+<td><code>GET /rest/metadata/objects</code> y comparar con <code>06</code> §3</td>
+<td>diff del JSON</td>
+</tr>
+<tr>
+<td>AC-1.4</td>
+<td>Los campos core creados coinciden con <code>06</code> §2</td>
+<td>Listado de campos vs. tabla</td>
+<td>diff</td>
+</tr>
+<tr>
+<td>AC-1.5</td>
+<td>Las 9 etapas existen con criterios y SLA</td>
+<td>Listado <code>Stage</code> vs. <code>06</code> §4</td>
+<td>diff</td>
+</tr>
+<tr>
+<td>AC-1.6</td>
+<td>El pipeline Kanban muestra las 9 columnas y filtra por <code>stage</code></td>
+<td>操作 manual + captura</td>
+<td>captura</td>
+</tr>
+<tr>
+<td>AC-1.7</td>
+<td>Un webhook de <code>opportunity.updated</code> llega a n8n</td>
+<td>Crear/actualizar una Opportunity de prueba</td>
+<td>log de n8n</td>
+</tr>
+<tr>
+<td>AC-1.8</td>
+<td><code>n8n.mjs health</code> responde OK</td>
+<td><code>node bin/n8n.mjs health</code></td>
+<td>salida</td>
+</tr>
+<tr>
+<td>AC-1.9</td>
+<td><code>n8n.mjs backup --all</code> genera snapshot con SHA-256</td>
+<td>Listado de <code>backups/n8n/</code></td>
+<td>salida + commit</td>
+</tr>
+<tr>
+<td>AC-1.10</td>
+<td>Pi habla con Twenty por MCP (leer y escribir)</td>
+<td>Consulta MCP + escritura de prueba</td>
+<td>salida</td>
+</tr>
+<tr>
+<td>AC-1.11</td>
+<td>Las skills oficiales de Twenty están instaladas en Pi</td>
+<td><code>~/.pi/agent/skills/</code></td>
+<td>listado</td>
+</tr>
+<tr>
+<td>AC-1.12</td>
+<td>El esquema está versionado en Git y el UI no diverge</td>
+<td><code>git status</code> limpio tras un cambio</td>
+<td>diff</td>
+</tr>
+<tr>
+<td>AC-1.13</td>
+<td>Ningún workflow activo escribe en Notion para uso comercial</td>
+<td>Auditoría de los 51 workflows activos</td>
+<td>informe</td>
+</tr>
+<tr>
+<td>AC-1.14</td>
+<td>Los secretos S1–S4 están rotados</td>
+<td>Verificación de que los antiguos fallan</td>
+<td>registro</td>
+</tr>
+<tr>
+<td>AC-1.15</td>
+<td>El MCP de Appwrite está desactivado</td>
+<td><code>~/.pi/agent/mcp.json</code></td>
+<td>fichero</td>
+</tr>
+<tr>
+<td>AC-1.16</td>
+<td>Recursos del VPS verificados antes de instalar</td>
+<td><code>free -h</code>, <code>df -h</code>, <code>docker stats</code></td>
+<td>salida</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>AC-1.16 es bloqueante para la Opción B.</strong> Si el VPS no tiene RAM para <code>server</code>+<code>worker</code>+<code>postgres</code>+<code>redis</code> <strong>sin</strong> comprometer Odoo, se descarta la Opción B y se sigue en Cloud.</p>
+</blockquote>
+<h3>2.2 Puerta Fase 2 — Primeras oportunidades</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Objetivo de validación</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-2.1</td>
+<td>Empresas investigadas</td>
+<td><strong>20</strong></td>
+<td><code>COUNT(Company)</code> con <code>researchStatus=COMPLETA</code></td>
+</tr>
+<tr>
+<td>AC-2.2</td>
+<td>Oportunidades seleccionadas</td>
+<td><strong>10</strong></td>
+<td><code>COUNT(Opportunity)</code> con <code>stage ≥ CUALIFICADA</code></td>
+</tr>
+<tr>
+<td>AC-2.3</td>
+<td>Posibles prescriptores</td>
+<td><strong>5</strong></td>
+<td><code>COUNT(Person.isReferral=true)</code></td>
+</tr>
+<tr>
+<td>AC-2.4</td>
+<td>Hipótesis de valor por oportunidad</td>
+<td><strong>≥1</strong></td>
+<td><code>COUNT(Hypothesis) ≥ COUNT(Opportunity)</code></td>
+</tr>
+<tr>
+<td>AC-2.5</td>
+<td>Estrategia de acceso por empresa</td>
+<td><strong>1 por oportunidad</strong></td>
+<td><code>COUNT(AccessStrategy) ≥ 10</code></td>
+</tr>
+<tr>
+<td>AC-2.6</td>
+<td>Pipeline visual operativo</td>
+<td>✅</td>
+<td>captura del Kanban con datos reales</td>
+</tr>
+<tr>
+<td>AC-2.7</td>
+<td>Próximas acciones claras</td>
+<td><strong>0 oportunidades sin <code>nextAction</code> + <code>nextActionDate</code></strong></td>
+<td>consulta</td>
+</tr>
+<tr>
+<td>AC-2.8</td>
+<td>Toda empresa con <code>provenance</code></td>
+<td>100 %</td>
+<td>consulta</td>
+</tr>
+<tr>
+<td>AC-2.9</td>
+<td>Toda oportunidad con <code>score</code> + <code>scoreBreakdown</code></td>
+<td>100 %</td>
+<td>consulta</td>
+</tr>
+<tr>
+<td>AC-2.10</td>
+<td>Ninguna oportunidad borrada</td>
+<td>0 eliminaciones</td>
+<td><code>archivedAt</code> en su lugar</td>
+</tr>
+<tr>
+<td>AC-2.11</td>
+<td>Revisión humana del 100 % de dossiers e hipótesis</td>
+<td>✅</td>
+<td>registro de revisión</td>
+</tr>
+<tr>
+<td>AC-2.12</td>
+<td><strong>Informe de validación</strong>: ¿el modelo comercial funciona?</td>
+<td>✅</td>
+<td><code>docs/business-engine/</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>AC-2.12 es el criterio de mayor peso del proyecto.</strong> Si la respuesta es «el encaje no es el que pensábamos», el trabajo <strong>no</strong> ha fallado: ha funcionado y ha evitado 6 meses de construcción sobre una premisa falsa. <strong>Eso es un éxito, y debe documentarse como tal.</strong></p>
+</blockquote>
+<h3>2.3 Puerta Fase 3 — Inteligencia comercial</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Objetivo</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-3.1</td>
+<td>Empresas investigadas automáticamente</td>
+<td><strong>50</strong></td>
+<td><code>COUNT</code> con <code>researchStatus=COMPLETA</code> y <code>provenance</code></td>
+</tr>
+<tr>
+<td>AC-3.2</td>
+<td>Coste total del lote</td>
+<td><strong>&lt; $10</strong></td>
+<td>informe de coste</td>
+</tr>
+<tr>
+<td>AC-3.3</td>
+<td>Cobertura del dossier</td>
+<td><strong>≥60 %</strong> completo</td>
+<td>muestreo de 20</td>
+</tr>
+<tr>
+<td>AC-3.4</td>
+<td>Consistencia con la evaluación humana</td>
+<td><strong>≥80 %</strong> de coincidencia en score</td>
+<td>golden test</td>
+</tr>
+<tr>
+<td>AC-3.5</td>
+<td>Reejecución sin duplicados</td>
+<td><strong>0</strong> Company duplicadas por dominio</td>
+<td>test</td>
+</tr>
+<tr>
+<td>AC-3.6</td>
+<td>Presupuesto respetado</td>
+<td>aborta al superar <code>maxCostUsd</code></td>
+<td>log</td>
+</tr>
+<tr>
+<td>AC-3.7</td>
+<td>Todo hecho con evidencia</td>
+<td>100 % de claims con <code>source</code></td>
+<td>muestreo</td>
+</tr>
+<tr>
+<td>AC-3.8</td>
+<td>Agentes idempotentes</td>
+<td>repetir = mismo estado</td>
+<td>test</td>
+</tr>
+<tr>
+<td>AC-3.9</td>
+<td>Coste por invocación medido</td>
+<td>✅</td>
+<td>informe</td>
+</tr>
+</tbody></table>
+<h3>2.4 Puerta Fase 4 — Relaciones y comunicaciones</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Objetivo</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-4.1</td>
+<td>Comunicaciones enviadas</td>
+<td><strong>20</strong></td>
+<td><code>Note type=BORRADOR_COMUNICACION</code> con <code>status=ENVIADO</code></td>
+</tr>
+<tr>
+<td>AC-4.2</td>
+<td><strong>0 envíos sin aprobación humana</strong></td>
+<td><strong>0</strong></td>
+<td>cruce <code>Note</code> × <code>Task type=APROBACION</code> cerrada</td>
+</tr>
+<tr>
+<td>AC-4.3</td>
+<td>Respuestas clasificadas</td>
+<td><strong>5</strong> con categoría golden</td>
+<td><code>Note type=RESPUESTA</code></td>
+</tr>
+<tr>
+<td>AC-4.4</td>
+<td>Tasa de bounce</td>
+<td><strong>&lt; 5 %</strong></td>
+<td>logs de envío</td>
+</tr>
+<tr>
+<td>AC-4.5</td>
+<td>Supresión respetada</td>
+<td><strong>100 %</strong></td>
+<td>test: ningún envío a <code>contactable=false</code></td>
+</tr>
+<tr>
+<td>AC-4.6</td>
+<td>Opt-out funcionando</td>
+<td>1 ciclo completo probado</td>
+<td>registro</td>
+</tr>
+<tr>
+<td>AC-4.7</td>
+<td>Registro de prospección</td>
+<td><strong>100 %</strong> de los envíos</td>
+<td>log de auditoría</td>
+</tr>
+<tr>
+<td>AC-4.8</td>
+<td>Entregabilidad</td>
+<td>SPF+DKIM+DMARC <code>p=quarantine</code> alineados</td>
+<td><code>dig</code>/DoH</td>
+</tr>
+<tr>
+<td>AC-4.9</td>
+<td>Cada envío queda trazado en Git</td>
+<td>✅</td>
+<td><code>logs/agent_runs</code></td>
+</tr>
+<tr>
+<td>AC-4.10</td>
+<td>Revisión legal externa</td>
+<td>✅</td>
+<td>informe</td>
+</tr>
+</tbody></table>
+<h3>2.5 Puerta Fase 5 — Reuniones y propuestas</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Objetivo</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-5.1</td>
+<td>Dossiers de reunión</td>
+<td><strong>10</strong></td>
+<td><code>Note type=ACTA_REUNION</code></td>
+</tr>
+<tr>
+<td>AC-5.2</td>
+<td>Diagnósticos</td>
+<td><strong>5</strong></td>
+<td><code>Note type=DIAGNOSTICO</code> con la estructura completa</td>
+</tr>
+<tr>
+<td>AC-5.3</td>
+<td>Propuestas enviadas</td>
+<td><strong>3</strong></td>
+<td><code>Proposal.status=ENVIADA</code></td>
+</tr>
+<tr>
+<td>AC-5.4</td>
+<td>Aceptaciones</td>
+<td><strong>≥1</strong></td>
+<td><code>Proposal.status=ACEPTADA</code></td>
+</tr>
+<tr>
+<td>AC-5.5</td>
+<td>Toda cifra tiene <code>impactBasis</code></td>
+<td><strong>100 %</strong></td>
+<td>auditoría de las propuestas</td>
+</tr>
+<tr>
+<td>AC-5.6</td>
+<td>Ningún precio fuera del catálogo</td>
+<td><strong>0</strong></td>
+<td>auditoría</td>
+</tr>
+<tr>
+<td>AC-5.7</td>
+<td>Aprobación humana previa a cada envío</td>
+<td><strong>100 %</strong></td>
+<td>cruce <code>Proposal</code> × <code>Task</code></td>
+</tr>
+<tr>
+<td>AC-5.8</td>
+<td>Revisión legal del contrato tipo</td>
+<td>✅</td>
+<td>informe</td>
+</tr>
+</tbody></table>
+<h3>2.6 Puerta Fase 6 — Clientes y recurrencia</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Objetivo</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-6.1</td>
+<td>Clientes con contrato firmado</td>
+<td><strong>≥1</strong></td>
+<td><code>Contract.status=FIRMADO</code></td>
+</tr>
+<tr>
+<td>AC-6.2</td>
+<td>MRR calculado</td>
+<td>✅</td>
+<td>dashboard</td>
+</tr>
+<tr>
+<td>AC-6.3</td>
+<td><code>effortHoursMonthly</code> medido</td>
+<td>✅</td>
+<td><code>Contract</code></td>
+</tr>
+<tr>
+<td>AC-6.4</td>
+<td>Objetivo de reducción de dependencia definido</td>
+<td>✅</td>
+<td>documento</td>
+</tr>
+<tr>
+<td>AC-6.5</td>
+<td>Health score con seguimiento</td>
+<td>✅</td>
+<td><code>Contract.healthScore</code> + histórico</td>
+</tr>
+<tr>
+<td>AC-6.6</td>
+<td>Oportunidades de ampliación detectadas</td>
+<td><strong>≥1</strong></td>
+<td><code>Opportunity.source=AMPLIACION</code></td>
+</tr>
+<tr>
+<td>AC-6.7</td>
+<td>Renovación con aviso</td>
+<td>✅</td>
+<td><code>Contract.renewalNoticeDays</code></td>
+</tr>
+<tr>
+<td>AC-6.8</td>
+<td>Dashboard Business vs Development</td>
+<td>✅</td>
+<td>captura</td>
+</tr>
+<tr>
+<td>AC-6.9</td>
+<td>Alerta «progreso técnico sin progreso comercial»</td>
+<td>✅</td>
+<td>configuración + prueba</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. Criterios transversales (aplican a todas las fases)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Criterio</th>
+<th>Cómo se verifica</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AC-X.1</td>
+<td><strong>Nada se envía sin aprobación humana</strong></td>
+<td>Cruce automático <code>Note</code>/<code>Proposal</code> × <code>Task</code> de aprobación cerrada. Test de CI</td>
+</tr>
+<tr>
+<td>AC-X.2</td>
+<td><strong>Ningún secreto en el repositorio</strong></td>
+<td><code>gitleaks</code>/grep en CI sobre el repo nuevo</td>
+</tr>
+<tr>
+<td>AC-X.3</td>
+<td><strong>Trazabilidad de acciones de agentes</strong></td>
+<td>100 % de las escrituras tienen <code>authorType</code>, <code>modelUsed</code>, <code>suggestedBy</code></td>
+</tr>
+<tr>
+<td>AC-X.4</td>
+<td><strong>Idempotencia</strong></td>
+<td>Repetir cualquier workflow 2× ⇒ mismo estado</td>
+</tr>
+<tr>
+<td>AC-X.5</td>
+<td><strong>Reversibilidad</strong></td>
+<td>Snapshot de n8n + export CSV de Twenty antes de cada fase; probado el restore</td>
+</tr>
+<tr>
+<td>AC-X.6</td>
+<td><strong>No destructivo</strong></td>
+<td>0 borrados de oportunidades, 0 cambios en <code>root-n8n-1</code>/<code>root-traefik-1</code>/<code>odoo-v3ro-*</code></td>
+</tr>
+<tr>
+<td>AC-X.7</td>
+<td><strong>Coste bajo control</strong></td>
+<td>Informe mensual con coste por fase y por agente</td>
+</tr>
+<tr>
+<td>AC-X.8</td>
+<td><strong>Documentado</strong></td>
+<td>Cada issue cerrado tiene linked doc; cada decisión tiene su entrada en el registro</td>
+</tr>
+<tr>
+<td>AC-X.9</td>
+<td><strong>Errores y limitaciones registrados</strong></td>
+<td><code>CHANGELOG.md</code> + registro de incidencias</td>
+</tr>
+<tr>
+<td>AC-X.10</td>
+<td><strong>Sin duplicación de store</strong></td>
+<td>0 escrituras a Notion/Supabase/Appwrite en el camino comercial</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>4. Definición de «terminado» por tipo de entregable</h2>
+<table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Requisitos mínimos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objeto/campo del CRM</strong></td>
+<td>Declarado en <code>schema/</code> + sincronizado + visible en la UI + probado crear/leer/actualizar + documentado</td>
+</tr>
+<tr>
+<td><strong>Workflow (Twenty o n8n)</strong></td>
+<td>Probado con datos reales + idempotente + con manejo de error + con traza + <strong>snapshot en Git</strong> + con coste medido + documentado</td>
+</tr>
+<tr>
+<td><strong>Agente</strong></td>
+<td>Contrato de entrada/salida + <strong>golden test que pasa</strong> + presupuesto respetado + <code>evidence</code> obligatoria +output aceptada por un humano + documentado</td>
+</tr>
+<tr>
+<td><strong>Skill / prompt</strong></td>
+<td>Versionado en Git + probada con ≥10 casos reales +documentado en <code>knowledge/</code></td>
+</tr>
+<tr>
+<td><strong>Front component</strong></td>
+<td>Renderiza datos reales del CRM + no duplica fuente de verdad + probada + documentada</td>
+</tr>
+<tr>
+<td><strong>Documento</strong></td>
+<td>Hechos/supuestos/recomendaciones/pendientes/riesgos diferenciados + revisado</td>
+</tr>
+<tr>
+<td><strong>Issue</strong></td>
+<td>Tamaño pequeño + criterio de aceptación verificable + prueba registrada + rollback documentado</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. Estrategia de pruebas (pirámide aplicada)</h2>
+<pre><code>        ┌───────────────────────────────────────────┐
+        │  E2E comercial (5-10 casos por fase)      │  ← el que prueba que el negocio avanza
+        │  &quot;20 empresas → 10 oportunidades → 5       │
+        │   prescriptores → 1 hipótesis → 1 vía&quot;     │
+        ├───────────────────────────────────────────┤
+        │  Integración (n8n ↔ Twenty ↔ APIs)        │  ← webhooks, API, idempotencia
+        ├───────────────────────────────────────────┤
+        │  Contrato (4 endpoints de Twenty)          │  ← contra instancia real, no mocks
+        ├───────────────────────────────────────────┤
+        │  Unitaria (agentes, reglas, parsers)       │  ← rápido, en cada commit
+        └───────────────────────────────────────────┘
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Qué se prueba</th>
+<th>Entorno</th>
+<th>Frecuencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unitaria</td>
+<td>Reglas de scoring, parsers de respuesta, plantillas</td>
+<td>Local</td>
+<td>Cada commit</td>
+</tr>
+<tr>
+<td>Contrato</td>
+<td><code>/rest/</code>, <code>/graphql/</code>, <code>/rest/metadata/</code>, webhook</td>
+<td>Staging</td>
+<td>Continuo</td>
+</tr>
+<tr>
+<td>Integración</td>
+<td>Cadena n8n → Twenty → webhook → n8n</td>
+<td>Staging (con key real)</td>
+<td>Por fase</td>
+</tr>
+<tr>
+<td>Golden</td>
+<td>20 correos, 20 empresas, 10 propuestas</td>
+<td>Staging</td>
+<td>Por fase</td>
+</tr>
+<tr>
+<td>E2E comercial</td>
+<td>El pipeline completo</td>
+<td>Staging + <strong>datos reales</strong></td>
+<td>Fase 2 y 6</td>
+</tr>
+<tr>
+<td>Coste</td>
+<td>Por invocación y por fase</td>
+<td>Staging</td>
+<td>Continuo</td>
+</tr>
+<tr>
+<td>Legal</td>
+<td>Supresión, opt-out, registro, trazabilidad</td>
+<td>Staging</td>
+<td>Fase 4, 5, 6</td>
+</tr>
+<tr>
+<td>Reversión</td>
+<td>Restore de snapshot + restore de export</td>
+<td>Staging</td>
+<td>Antes de cada fase</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Regla sobre mocks:</strong> los mocks se permiten en unitaria; <strong>el contrato se prueba siempre contra una instancia real</strong>. Un mock que replica mal la API es peor que no tener test, porque da confianza falsa.</p>
+</blockquote>
+<hr>
+<h2>6. Métricas de producto (el «Definition of Done» de negocio)</h2>
+<blockquote>
+<p>Las métricas que importan, ordenadas por peso:</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Métrica</th>
+<th>Objetivo</th>
+<th>Periodicidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M1</td>
+<td><strong>Empresas investigadas</strong></td>
+<td>20 (Fase 2) → 50 (Fase 3) → crecimiento</td>
+<td>mensual</td>
+</tr>
+<tr>
+<td>M2</td>
+<td><strong>Oportunidades cualificadas</strong></td>
+<td>10 (Fase 2)</td>
+<td>mensual</td>
+</tr>
+<tr>
+<td>M3</td>
+<td><strong>Conversaciones activas</strong></td>
+<td>≥5</td>
+<td>semanal</td>
+</tr>
+<tr>
+<td>M4</td>
+<td><strong>Reuniones</strong></td>
+<td>≥5 (Fase 5)</td>
+<td>mensual</td>
+</tr>
+<tr>
+<td>M5</td>
+<td><strong>Propuestas</strong></td>
+<td>≥3 (Fase 5)</td>
+<td>mensual</td>
+</tr>
+<tr>
+<td>M6</td>
+<td><strong>Clientes</strong></td>
+<td>≥1 (Fase 6)</td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M7</td>
+<td><strong>Ingresos recurrentes (MRR)</strong></td>
+<td>&gt; 0 €</td>
+<td>mensual</td>
+</tr>
+<tr>
+<td>M8</td>
+<td><strong>Prescriptores identificados</strong></td>
+<td>5 (Fase 2)</td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M9</td>
+<td><strong>Hipótesis de valor por oportunidad</strong></td>
+<td>100 %</td>
+<td>continuo</td>
+</tr>
+<tr>
+<td>M10</td>
+<td><strong>Estrategia de acceso por oportunidad</strong></td>
+<td>100 %</td>
+<td>continuo</td>
+</tr>
+<tr>
+<td>M11</td>
+<td><strong>Conversión pipeline → cliente</strong></td>
+<td>a medir</td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M12</td>
+<td><strong>Tiempo de ciclo</strong></td>
+<td>a medir</td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M13</td>
+<td><strong>Dependencia del fundador</strong> (<code>effortHoursMonthly</code>)</td>
+<td><strong>descendente</strong></td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M14</td>
+<td><strong>Coste de adquisición por cliente</strong></td>
+<td>a medir</td>
+<td>trimestral</td>
+</tr>
+<tr>
+<td>M15</td>
+<td><strong>Ratio Business Progress / Development Progress</strong></td>
+<td><strong>debe bajar</strong></td>
+<td>mensual</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>M15 es la métrica de control del proyecto</strong>: si el desarrollo técnico crece y M1–M7 no, el sistema está construyendo infraestructura sin retorno. <strong>Debe revisarse mensualmente y ser un punto de parada obligatorio.</strong></p>
+</blockquote>
+<hr>
+<h2>7. Criterios de parada (cuándo hay que retroceder)</h2>
+<table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Fase 2: &lt;5 oportunidades cualificadas de 20 empresas</td>
+<td><strong>Parar y revisar el cliente ideal y la propuesta comercial</strong>, no el software</td>
+</tr>
+<tr>
+<td>Fase 3: &lt;60 % de cobertura automática</td>
+<td>Revisar la fuente de datos antes de invertir más</td>
+</tr>
+<tr>
+<td>Fase 3: coste &gt; $50 por 50 empresas</td>
+<td>Cambiar de modelo/proveedor antes de escalar</td>
+</tr>
+<tr>
+<td>Fase 4: bounce &gt; 10 % o 2 quejas de spam</td>
+<td><strong>Parar los envíos</strong> y revisar entregabilidad, base legal y texto</td>
+</tr>
+<tr>
+<td>Fase 4: cualquier envío sin aprobación</td>
+<td><strong>Parar</strong> y arreglar antes de reanudar</td>
+</tr>
+<tr>
+<td>VPS sin recursos para Twenty</td>
+<td>Descartar Opción B, seguir en Cloud</td>
+</tr>
+<tr>
+<td>4 semanas sin avance en M1–M7</td>
+<td>Revisión de rumbo con el responsable</td>
+</tr>
+<tr>
+<td>M15 en worsening 3 meses seguidos</td>
+<td><strong>Punto de parada del proyecto</strong> y revisión de la premisa</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. Trazabilidad requisito ↔ criterio ↔ issue</h2>
+<table>
+<thead>
+<tr>
+<th>Requisito del encargo</th>
+<th>Criterio</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pipeline de 9 etapas, sin borrar</td>
+<td>AC-1.3, AC-1.6, AC-2.10, AC-X.6</td>
+<td>I-1.3, I-1.4, I-1.5, I-1.6</td>
+</tr>
+<tr>
+<td>Motivo de bloqueo, aprendizaje, canal, próxima acción, revisión</td>
+<td>AC-2.7, AC-2.9</td>
+<td>I-1.3, I-1.4</td>
+</tr>
+<tr>
+<td>4 áreas funcionales (MI, RI, BD, CSG)</td>
+<td>AC-2.1…2.12, AC-3.x, AC-4.x, AC-6.x</td>
+<td>I-2.3, I-3.3…3.7, I-4.3…4.8, I-6.1…6.3</td>
+</tr>
+<tr>
+<td>6 superficies de UX</td>
+<td>AC-1.6, AC-6.8, AC-6.5, AC-6.6</td>
+<td>I-1.6, I-6.5, I-6.6</td>
+</tr>
+<tr>
+<td>Separar Business / Development Progress</td>
+<td>AC-6.8, AC-6.9, M15</td>
+<td>I-6.4</td>
+</tr>
+<tr>
+<td>15 agentes con contrato, coste, límites, pruebas</td>
+<td>§4 de este doc, AC-3.4, AC-3.9</td>
+<td>I-3.3…3.10</td>
+</tr>
+<tr>
+<td>12 workflows n8n, priorizados</td>
+<td>AC-1.13, AC-4.6, §3 de <code>08</code></td>
+<td>I-1.14, I-3.7, I-4.6…4.8</td>
+</tr>
+<tr>
+<td>Aprobación humana</td>
+<td>AC-4.2, AC-5.7, AC-X.1</td>
+<td>I-4.5, I-4.6, I-5.3, I-5.4</td>
+</tr>
+<tr>
+<td>GDPR/LSSI</td>
+<td>AC-4.5…4.7, AC-4.10, AC-X.6</td>
+<td>I-4.9, I-4.10, I-4.12, I-X.6</td>
+</tr>
+<tr>
+<td>Reutilizar antes de crear</td>
+<td>AC-1.13, AC-X.10</td>
+<td>I-1.14, I-1.16</td>
+</tr>
+<tr>
+<td>Sin base de datos nueva</td>
+<td>AC-X.10</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Primer resultado empresarial</td>
+<td>AC-2.1…2.12</td>
+<td>I-2.3, I-2.7</td>
+</tr>
+<tr>
+<td>Coste controlado</td>
+<td>AC-3.2, AC-3.9, AC-X.7</td>
+<td>I-3.9, I-X.5</td>
+</tr>
+<tr>
+<td>Documentar decisiones</td>
+<td>AC-X.8</td>
+<td>I-X.2, I-1.17</td>
+</tr>
+</tbody></table>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

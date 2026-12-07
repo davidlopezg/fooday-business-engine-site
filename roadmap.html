@@ -1,0 +1,1204 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roadmap · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Roadmap</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html" class="here">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<h1>08 · Roadmap de Implementación</h1>
+<blockquote>
+<p><strong>Fecha:</strong> 2026-12-07
+<strong>Estado:</strong> plan propuesto. <strong>Cada fase requiere aprobación explícita antes de ejecutarse.</strong>
+<strong>Fase 0 (esta auditoría)</strong>: completada al 100 % — ver §0.</p>
+</blockquote>
+<hr>
+<h2>0. Fase 0 — Auditoría ✅ COMPLETADA</h2>
+<table>
+<thead>
+<tr>
+<th>Objetivo</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado real de la infraestructura</td>
+<td>✅ <code>02</code>, <code>03</code></td>
+</tr>
+<tr>
+<td>Repositorios y componentes reutilizables</td>
+<td>✅ <code>02</code> §3, §8</td>
+</tr>
+<tr>
+<td>Evaluación técnica de Twenty</td>
+<td>✅ <code>04</code></td>
+</tr>
+<tr>
+<td>Comparación con alternativas</td>
+<td>✅ <code>04</code> §3–5, matriz §7</td>
+</tr>
+<tr>
+<td>Arquitectura recomendada</td>
+<td>✅ <code>05</code></td>
+</tr>
+<tr>
+<td>Modelo de datos propuesto</td>
+<td>✅ <code>06</code></td>
+</tr>
+<tr>
+<td>Integraciones necesarias</td>
+<td>✅ <code>05</code> §6</td>
+</tr>
+<tr>
+<td>Riesgos técnicos y legales</td>
+<td>✅ <code>10</code></td>
+</tr>
+<tr>
+<td>Estimación de costes</td>
+<td>✅ <code>10</code> §5</td>
+</tr>
+<tr>
+<td>Roadmap priorizado</td>
+<td>✅ este documento</td>
+</tr>
+<tr>
+<td>Primer conjunto de GitHub Issues</td>
+<td>✅ §8 de este documento</td>
+</tr>
+<tr>
+<td>Decisiones que requieren aprobación</td>
+<td>✅ <code>10</code> §7</td>
+</tr>
+</tbody></table>
+<p><strong>Puerta de salida de Fase 0:</strong> las decisiones D-01…D-07 están tomadas. <strong>No cerrada todavía</strong> (ver §9).</p>
+<hr>
+<h2>1. Visión de fases</h2>
+<pre><code>F0 AUDITORÍA ──▶ F1 CRM OPERATIVO ──▶ F2 PRIMERAS OPORTUNIDADES ──▶ F3 INTELIGENCIA
+   ✅ 2026-12-07       (2-3 sem)            (4-6 sem)                 (6-8 sem)
+                                                                          │
+                            ┌─────────────────────────────────────────────┘
+                            ▼
+                   F4 RELACIONES Y COMUNICACIONES (4-6 sem)
+                            │
+                            ▼
+                   F5 REUNIONES Y PROPUESTAS (4-6 sem)
+                            │
+                            ▼
+                   F6 CLIENTES Y RECURRENCIA (6-8 sem)
+</code></pre>
+<blockquote>
+<p>⚠️ <strong>Estimaciones en semanas de trabajo efectivo, no de calendario</strong>, y <strong>asumiendo 1 persona</strong> (el fundador). Si Pi automatiza la parte repetitiva, se reduce; si el trabajo comercial domina, se alarga. <strong>No son compromisos.</strong></p>
+</blockquote>
+<hr>
+<h2>1. FASE 1 — CRM operativo</h2>
+<h3>1.0 Estado a 2026-12-07</h3>
+<table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Estado</th>
+<th>Evidencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-1.7 Instalar skills oficiales de Twenty en Pi</td>
+<td>✅ <strong>Hecho</strong></td>
+<td><code>~/.agents/skills/{create,develop,manage,publish,use-twenty}-app</code> (5 skills; Pi las descubre de forma nativa)</td>
+</tr>
+<tr>
+<td>I-1.8 Configurar el MCP de Twenty en Pi</td>
+<td>🟡 <strong>Preparado, pendiente la URL</strong></td>
+<td><code>~/.pi/agent/mcp.json</code> con entrada <code>twenty</code> y URL <code>PLACEHOLDER</code> (bloqueado por D-01)</td>
+</tr>
+<tr>
+<td>I-1.13 Desactivar el MCP de Appwrite</td>
+<td>✅ <strong>Hecho</strong></td>
+<td>MCP de Appwrite retirado; copia en <code>mcp.json.bak-20261207-before-appwrite-removal</code></td>
+</tr>
+<tr>
+<td>I-1.3 Declarar el esquema de objetos custom</td>
+<td>✅ <strong>Hecho</strong></td>
+<td>8 objetos + 190 campos + 22 relaciones; build con <strong>0 diagnósticos</strong></td>
+</tr>
+<tr>
+<td>I-1.2 Crear el repositorio</td>
+<td>✅ <strong>Hecho (local)</strong></td>
+<td>Repo git local en esta carpeta, commit inicial. <strong>Sin remoto</strong>: D-06 pendiente</td>
+</tr>
+<tr>
+<td>I-1.17 Redactar el README</td>
+<td>✅ <strong>Hecho</strong></td>
+<td><code>README.md</code></td>
+</tr>
+<tr>
+<td>I-1.9 Regenerar la API key de n8n</td>
+<td>🔴 <strong>Bloqueado</strong></td>
+<td>Requiere acceso al VPS (decisión del responsable)</td>
+</tr>
+<tr>
+<td>I-1.10/1.11 Rotar secretos</td>
+<td>🔴 <strong>Bloqueado</strong></td>
+<td>Requiere al responsable (rotación del PAT de GitHub y del secreto de Supabase)</td>
+</tr>
+<tr>
+<td>I-1.14 Desactivar workflows n8n → Notion</td>
+<td>🔴 <strong>Bloqueado</strong></td>
+<td>Requiere la API key de n8n (I-1.9)</td>
+</tr>
+<tr>
+<td>I-1.16 Verificar recursos del VPS</td>
+<td>🔴 <strong>Bloqueado</strong></td>
+<td>Requiere SSH</td>
+</tr>
+<tr>
+<td>I-1.5/1.6 Sembrar etapas y vistas</td>
+<td>🟡 <strong>Preparado</strong></td>
+<td>Vistas y layouts generados por el CLI; falta sembrar los valores de <code>Opportunity.stage</code> en el workspace</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p><strong>Limitación de plataforma resuelta (no era un problema de diseño):</strong> el CLI de Twenty publica las definiciones con <code>fs.link()</code> (enlace duro) y Android lo rechaza. Resuelto con <code>scripts/fs-link-shim.cjs</code>, que degrada <code>link()</code> a <code>copyFile()</code>. Sin impacto en el diseño del sistema.</p>
+</blockquote>
+<hr>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Que exista un sitio donde el trabajo comercial se registra y se puede consultar. Sin esto, las fases siguientes no tienen sobre qué operar</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>Un pipeline Kanban con las 9 etapas, 1 Company de prueba, 1 Opportunity de prueba y el esquema completo creado y verificado</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>D-01 (dónde alojar Twenty), D-06 (dónde vive el repo), B1 (API key n8n), B2 (SSH si es self-hosted)</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>Instalar Twenty en el VPS sin verificar RAM → impacto en Odoo. Esquema creado a mano en la UI → deriva con Git</td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>Contrato de los 4 endpoints contra instancia real · webhook recibido · exportación CSV</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>2–3 semanas</td>
+</tr>
+</tbody></table>
+<h3>2.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+<th>Detalle</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1.1</td>
+<td>Crear el workspace</td>
+<td>Opción A (Cloud Pro) o B (self-hosted VPS). Ver D-01</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>Crear la API key</td>
+<td><code>Settings → Developers → API</code>, rol <code>Admin</code> (necesario también para Metadata API)</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>Crear el repo</td>
+<td>Ver D-06. <strong>Recomendación:</strong> repo nuevo <strong>privado</strong> <code>fooday-business-engine</code> con <code>docs/</code>, <code>schema/</code>, <code>app/</code>, <code>workflows/</code>, <code>issues/</code></td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>Declarar el esquema</td>
+<td><code>schema/objects/*.ts</code> con <code>defineObject</code>/<code>defineField</code> → <code>twenty app sync</code>. <strong>El esquema vive en Git</strong></td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>Crear campos core</td>
+<td><code>Company</code>, <code>Person</code>, <code>Opportunity</code>, <code>Task</code>, <code>Note</code> vía <strong>Metadata API</strong> (script versionado)</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>Sembrar <code>Stage</code></td>
+<td>Las 9 etapas con criterios y SLA (<code>06</code> §4)</td>
+</tr>
+<tr>
+<td>1.7</td>
+<td>Crear vistas</td>
+<td>Kanban del pipeline, tabla de Companies, tabla de Relationships, calendario de reuniones</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>Instalar las skills oficiales de Twenty en Pi</td>
+<td><code>npx skills add https://github.com/twentyhq/twenty/tree/agent-skills</code></td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>Configurar el MCP de Twenty en Pi</td>
+<td><code>~/.pi/agent/mcp.json</code> → <code>{&quot;mcpServers&quot;:{&quot;twenty&quot;:{&quot;type&quot;:&quot;streamable-http&quot;,&quot;url&quot;:&quot;https://&lt;workspace&gt;/mcp&quot;}}}</code></td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>Rotar secretos</td>
+<td>R1–R4 de <code>03</code> §6.2 (Supabase, GitHub PAT, n8n API key)</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>Probar idempotencia</td>
+<td><code>fooday-n8n</code> CLI: health, backup <code>--all</code>, <code>plan</code> + <code>apply</code> de un workflow de prueba</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>Desactivar el MCP de Appwrite</td>
+<td>R7 de <code>03</code> §6.2</td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>Cortar el flujo n8n → Notion</td>
+<td>Desactivar los workflows que escriben en Notion para uso comercial. <strong>Regla dura de <code>05</code></strong></td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>Documentar</td>
+<td>Este documento + <code>06</code> actualizado con el esquema real</td>
+</tr>
+</tbody></table>
+<h3>2.2 Issues de GitHub propuestas (Fase 1)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Etiquetas</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-1.1</td>
+<td>Decidir y documentar el alojamiento de Twenty (D-01)</td>
+<td><code>decision</code>, <code>fase-1</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.2</td>
+<td>Crear el repositorio <code>fooday-business-engine</code> (privado)</td>
+<td><code>fase-1</code>, <code>infra</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.3</td>
+<td>Declarar el esquema de objetos custom en <code>schema/</code> y sincronizarlo</td>
+<td><code>fase-1</code>, <code>data</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-1.4</td>
+<td>Crear los campos de core vía Metadata API (script versionado)</td>
+<td><code>fase-1</code>, <code>data</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-1.5</td>
+<td>Sembrar las 9 etapas del pipeline con criterios y SLA</td>
+<td><code>fase-1</code>, <code>data</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.6</td>
+<td>Crear las 4 vistas principales (Kanban, Companies, Relationships, Calendar)</td>
+<td><code>fase-1</code>, <code>ui</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-1.7</td>
+<td>Instalar las skills oficiales de Twenty en Pi</td>
+<td><code>fase-1</code>, <code>tooling</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.8</td>
+<td>Configurar el servidor MCP de Twenty en Pi y verificar lectura/escritura</td>
+<td><code>fase-1</code>, <code>tooling</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.9</td>
+<td>Regenerar la API key de n8n y verificar <code>n8n.mjs health</code></td>
+<td><code>fase-1</code>, <code>blocker</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.10</td>
+<td>Rotar el PAT de GitHub y reescribir el remote de <code>fooday-intelligence-core</code></td>
+<td><code>security</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.11</td>
+<td>Rotar el secreto de Supabase y sacarlo de los argumentos del proceso MCP</td>
+<td><code>security</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.12</td>
+<td>Auditar la exposición de datos de terceros en <code>fooday-intelligence-core</code> (público)</td>
+<td><code>security</code>, <code>legal</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-1.13</td>
+<td>Desactivar el MCP de Appwrite en la configuración de Pi</td>
+<td><code>security</code>, <code>cleanup</code></td>
+<td>XS</td>
+</tr>
+<tr>
+<td>I-1.14</td>
+<td>Desactivar los workflows n8n que escriben en Notion para uso comercial</td>
+<td><code>fase-1</code>, <code>cleanup</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.15</td>
+<td>Prueba de contrato de los 4 endpoints de Twenty contra instancia real</td>
+<td><code>fase-1</code>, <code>test</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-1.16</td>
+<td>Verificar recursos del VPS (<code>free -h</code>, <code>df -h</code>, <code>docker stats</code>) antes de instalar nada</td>
+<td><code>fase-1</code>, <code>infra</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.17</td>
+<td>Redactar el README del repo: qué es, cómo se despliega, qué NO se toca</td>
+<td><code>fase-1</code>, <code>docs</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-1.18</td>
+<td>Correr la skill <code>cost-performance-review</code> sobre los 123 workflows</td>
+<td><code>fase-1</code>, <code>cost</code></td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>3. FASE 2 — Primeras oportunidades (validación real)</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Validar la hipótesis comercial con <strong>empresas reales</strong>: ¿encaja nuestro cliente ideal? ¿sabemos escribir el problema? ¿hay vía de acceso?</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>20 empresas investigadas · 10 oportunidades seleccionadas · 5 prescriptores · 1 hipótesis de valor por oportunidad · 1 estrategia de acceso por empresa · pipeline visual con datos reales · próximo paso claro en cada oportunidad</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>Fase 1 completa; D-02 (segmentación y criterios de cliente ideal)</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>⚠️ <strong>El riesgo mayor del proyecto</strong>: si 20 empresas no producen encaje, el problema es la <strong>propuesta comercial</strong>, no el software. Detectar esto pronto es el objetivo</td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>Revisión humana del 100 % de los dossiers y las hipótesis (es el volumen que lo permite)</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>4–6 semanas</td>
+</tr>
+</tbody></table>
+<h3>3.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2.1</td>
+<td>Definir y versionar el <strong>cliente ideal</strong> (criterios de <code>QUALIFICATION AGENT</code>) — decisión de negocio, no técnica</td>
+</tr>
+<tr>
+<td>2.2</td>
+<td>Definir las <strong>líneas de servicio</strong> y el <strong>catálogo</strong> (con precios orientativos)</td>
+</tr>
+<tr>
+<td>2.3</td>
+<td>Seleccionar 20 empresas (manualmente, con criterio) — la calidad de la muestra depende de esto</td>
+</tr>
+<tr>
+<td>2.4</td>
+<td>Ejecutar la investigación <strong>con trabajo humano assisted por Pi</strong> (Fase 2 = sin automatizar)</td>
+</tr>
+<tr>
+<td>2.5</td>
+<td>Redactar las hipótesis de valor <strong>por oportunidad</strong></td>
+</tr>
+<tr>
+<td>6.6</td>
+<td>Mapear personas y prescriptores; redactar la estrategia de acceso por empresa</td>
+</tr>
+<tr>
+<td>2.7</td>
+<td>Cargar todo en Twenty con <code>provenance</code> y evidencia</td>
+</tr>
+<tr>
+<td>2.8</td>
+<td>Revisar el pipeline: ¿las etapas sirven? ¿falta información? ¿el scoring ordena bien?</td>
+</tr>
+<tr>
+<td>2.9</td>
+<td><strong>Calibrar la fórmula de scoring</strong> con los resultados de las 20</td>
+</tr>
+<tr>
+<td>2.10</td>
+<td>Documentar aprendizajes en <code>knowledge/</code> del intelligence core</td>
+</tr>
+</tbody></table>
+<h3>3.2 Issues (Fase 2)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-2.1</td>
+<td>Definir el cliente ideal de FOODAY (criterios de cualificación) y versionarlo</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-2.2</td>
+<td>Definir líneas de servicio y catálogo con precios orientativos</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-2.3</td>
+<td>Construir el dataset golden de 20 empresas con dossier e hipótesis</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-2.4</td>
+<td>Calibrar la fórmula de scoring con los resultados de las 20</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-2.5</td>
+<td>Revisar el pipeline con datos reales: ¿las 9 etapas sirven?</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-2.6</td>
+<td>Registrar los aprendizajes en <code>knowledge/</code></td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-2.7</td>
+<td><strong>Informe de validación</strong>: ¿el modelo comercial funciona? ¿qué hay que corregir?</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>4. FASE 3 — Inteligencia comercial</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Convertir la investigación manual en proceso repetible: el sistema encuentra, investiga y puntúa solo, con coste medido</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>50 empresas investigadas automáticamente con coste total &lt; $10 y ≥60 % con dossier completo; scoring automático consistente con el humano</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>Fase 2 validada (criterios y rúbricas existen) · D-02 cerrado · cuentas Exa y PDL creadas</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>⚠️ Datos de baja calidad (PDL sin match, Exa devolviendo homónimos) · coste descontrolado si no hay <code>maxCostUsd</code> · dependencia de un proveedor externo</td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>Golden de 20 empresas: el pipeline automático reproduce la evaluación humana en ≥80 % de los casos</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>6–8 semanas</td>
+</tr>
+</tbody></table>
+<h3>4.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>3.1</td>
+<td>Crear cuentas <strong>Exa</strong> y <strong>People Data Labs</strong>; instalar las apps en Twenty</td>
+</tr>
+<tr>
+<td>3.2</td>
+<td>Configurar el proveedor de IA de Twenty como <code>openai-compatible</code> → OpenRouter/MiniMax</td>
+</tr>
+<tr>
+<td>3.3</td>
+<td>Implementar <code>BUSINESS RESEARCHER</code> como workflow de Twenty (evento <code>company.created</code>)</td>
+</tr>
+<tr>
+<td>3.4</td>
+<td>Implementar <code>PROBLEM DETECTOR</code> (acción IA) con rúbrica por línea de servicio</td>
+</tr>
+<tr>
+<td>3.5</td>
+<td>Implementar <code>QUALIFICATION AGENT</code> (logic function determinista + LLM)</td>
+</tr>
+<tr>
+<td>3.6</td>
+<td>Implementar <code>OPPORTUNITY SCORER</code> (logic function) con <code>scoringVersion</code></td>
+</tr>
+<tr>
+<td>3.7</td>
+<td>Implementar <code>MARKET SCOUT</code> como job n8n (cron) con presupuesto duro</td>
+</tr>
+<tr>
+<td>3.8</td>
+<td>Construir el golden dataset de 20 empresas y el test de regresión</td>
+</tr>
+<tr>
+<td>3.9</td>
+<td>Instrumentar el coste por invocación y por fase</td>
+</tr>
+<tr>
+<td>3.10</td>
+<td>Validar la tasa de acierto vs. la evaluación humana</td>
+</tr>
+</tbody></table>
+<h3>4.2 Issues (Fase 3)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-3.1</td>
+<td>Crear cuentas Exa y PDL; instalar y configurar las apps en Twenty</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-3.2</td>
+<td>Configurar el proveedor <code>openai-compatible</code> en Twenty y verificar con una llamada real</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-3.3</td>
+<td>Workflow <code>BUSINESS RESEARCHER</code> con evidencia obligatoria</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-3.4</td>
+<td>Workflow <code>PROBLEM DETECTOR</code> con rúbrica e <code>impactBasis</code> obligatoria</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-3.5</td>
+<td>Logic function <code>QUALIFICATION AGENT</code> + criterios versionados</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-3.6</td>
+<td>Logic function <code>OPPORTUNITY SCORER</code> + <code>scoringVersion</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-3.7</td>
+<td>Job n8n <code>MARKET SCOUT</code> con presupuesto, dedup y trazabilidad</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-3.8</td>
+<td>Golden dataset + test de regresión de calidad (≥80 % vs. humano)</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-3.9</td>
+<td>Instrumentación de coste por invocación y por fase</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-3.10</td>
+<td>Documento de política de modelos y precios por tarea</td>
+<td>S</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>5. FASE 4 — Relaciones y comunicaciones</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Poder <strong>contactar</strong> de forma personalizada, con aprobación, y <strong>responder</strong> a lo que devuelve el mercado</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>20 comunicaciones personalizadas enviadas y aprobadas · 5 respuestas clasificadas con acción propuesta · 0 envíos sin aprobación · bounce &lt; 5 %</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>Fase 3 estable · <strong>B3 (OAuth de Google)</strong> · D-05 (canal de correo maestro) · entregabilidad del dominio arreglada</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>⚠️ <strong>Legal</strong>: sin base legal, opt-out ni trazabilidad, esto es spam y es sancionable (LSSI/RGPD) · entregabilidad: <code>fooday.es</code> tiene MX nulo y DMARC <code>p=none</code></td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>0 envíos sin <code>Task</code> de aprobación cerrada · 100 % de las respuestas clasificadas en la categoría golden · supresión respetada al 100 %</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>4–6 semanas</td>
+</tr>
+</tbody></table>
+<h3>5.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4.1</td>
+<td><strong>Arreglar la configuración de correo de <code>fooday.es</code></strong>: MX, DKIM (selector único y documentado), DMARC <code>p=quarantine</code>, buzón emisor, plan de <em>warm-up</em></td>
+</tr>
+<tr>
+<td>4.2</td>
+<td>Resolver OAuth de Google (<code>gog</code> <strong>o</strong> sync nativo de Twenty — D-05)</td>
+</tr>
+<tr>
+<td>4.3</td>
+<td>Implementar <code>RELATIONSHIP FINDER</code> (PDL + Contacts)</td>
+</tr>
+<tr>
+<td>4.4</td>
+<td>Implementar <code>REFERRAL AGENT</code> (propuesta, nunca activación)</td>
+</tr>
+<tr>
+<td>4.5</td>
+<td>Implementar <code>COMMUNICATION AGENT</code> (borrador + <code>Task</code> de aprobación)</td>
+</tr>
+<tr>
+<td>4.6</td>
+<td>Implementar el workflow <code>outreach-approval</code>: borrador → aprobación en Twenty → n8n envía → log en Git</td>
+</tr>
+<tr>
+<td>4.7</td>
+<td>Implementar <code>FOLLOW-UP AGENT</code> (cron diario, 1 tarea/oportunidad/día)</td>
+</tr>
+<tr>
+<td>4.8</td>
+<td>Implementar <code>RESPONSE MANAGER</code> (clasificación + acción propuesta)</td>
+</tr>
+<tr>
+<td>4.9</td>
+<td><strong>Lista de supresión</strong>: <code>contactable=false</code> como fuente de verdad + réplica en Git</td>
+</tr>
+<tr>
+<td>4.10</td>
+<td><strong>Registro de la actividad de prospección</strong> (base legal: interés legítimo exige trazabilidad)</td>
+</tr>
+<tr>
+<td>4.11</td>
+<td>Instalar app <code>last-contact</code></td>
+</tr>
+</tbody></table>
+<h3>5.2 Issues (Fase 4)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-4.1</td>
+<td>Corregir DNS de <code>fooday.es</code>: MX, DKIM, DMARC <code>p=quarantine</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.2</td>
+<td>Resolver OAuth de Google y documentar el canal de correo maestro (D-05)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.3</td>
+<td>Workflow <code>RELATIONSHIP FINDER</code> (PDL + Contacts, máx. 20 personas)</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-4.4</td>
+<td><code>REFERRAL AGENT</code> en modo propuesta</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.5</td>
+<td><code>COMMUNICATION AGENT</code>: borrador + <code>Task</code> de aprobación</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-4.6</td>
+<td>Workflow <code>outreach-approval</code>: aprobación en Twenty → envío en n8n → log en Git</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-4.7</td>
+<td><code>FOLLOW-UP AGENT</code> con cadencia por etapa y dedup</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.8</td>
+<td><code>RESPONSE MANAGER</code> con dataset golden de 20 correos</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-4.9</td>
+<td>Lista de supresión + <code>contactable=false</code> respetado por todos los agentes</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.10</td>
+<td>Registro de la actividad de prospección (RGPD art. 6.1.f)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-4.11</td>
+<td>Instalar la app <code>last-contact</code> y verificar las columnas</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-4.12</td>
+<td>Revisión legal externa del texto de los envíos</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. FASE 5 — Reuniones y propuestas</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Convertir una reunión en una propuesta que se firma</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>10 dossiers de reunión · 5 diagnósticos · 3 propuestas enviadas · ≥1 aceptación</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>Fase 4 · catálogo y precios cerrados (Fase 2.2) · <code>pdf-generation</code> disponible</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>Propuestas con cifras sin base ⇒ pérdida de credibilidad; uso de plantillas genéricas ⇒ se pierde el diferencial</td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>Toda cifra de la propuesta tiene <code>impactBasis</code>; ningún precio fuera del catálogo; 100 % de propuestas con aprobación humana registrada</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>4–6 semanas</td>
+</tr>
+</tbody></table>
+<h3>6.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5.1</td>
+<td><code>MEETING PREPARATION AGENT</code> (workflow schedule)</td>
+</tr>
+<tr>
+<td>5.2</td>
+<td><code>BUSINESS DIAGNOSIS AGENT</code> con estructura fija y refutación activa</td>
+</tr>
+<tr>
+<td>5.3</td>
+<td><code>PROPOSAL AGENT</code> + plantilla + generación PDF (<code>pdf-generation</code>)</td>
+</tr>
+<tr>
+<td>5.4</td>
+<td>Workflow de <strong>aprobación de propuesta</strong> (misma cadena que el email)</td>
+</tr>
+<tr>
+<td>5.5</td>
+<td>Campos de resultado: <code>Engagement.kpiTarget</code>/<code>kpiActual</code></td>
+</tr>
+<tr>
+<td>5.6</td>
+<td><strong>Revisión legal</strong> del contrato tipo y de la propuesta</td>
+</tr>
+</tbody></table>
+<h3>6.2 Issues (Fase 5)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-5.1</td>
+<td><code>MEETING PREPARATION AGENT</code> con dossier de 1 página</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-5.2</td>
+<td><code>BUSINESS DIAGNOSIS AGENT</code> con estructura y refutación</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-5.3</td>
+<td><code>PROPOSAL AGENT</code> + plantilla + PDF</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-5.4</td>
+<td>Workflow de aprobación de propuesta</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-5.5</td>
+<td>Contrato tipo + revisión legal</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-5.6</td>
+<td>Tracking de resultados (<code>Engagement</code>, KPIs)</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. FASE 6 — Clientes y recurrencia</h2>
+<table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Objetivo empresarial</strong></td>
+<td>Ingresos recurrentes, retención y menos dependencia del fundador</td>
+</tr>
+<tr>
+<td><strong>Resultado demostrable</strong></td>
+<td>≥1 cliente con <code>Contract</code> firmado y <code>recurringAmount</code> · MRR medido · health score con seguimiento · 1 oportunidad de ampliación detectada · <code>effortHoursMonthly</code> medido</td>
+</tr>
+<tr>
+<td><strong>Dependencias</strong></td>
+<td>Fase 5 · primer cliente firmado</td>
+</tr>
+<tr>
+<td><strong>Riesgos</strong></td>
+<td>⚠️ Entrega &gt;900 h/año sin收入 → destroys the model; <strong>el KPI crítico es la dependencia del fundador</strong></td>
+</tr>
+<tr>
+<td><strong>Pruebas</strong></td>
+<td>Alerta de KPI incumplido;Health score cae si no hay <code>kpiActual</code>; la oportunidad de ampliación no se duplica</td>
+</tr>
+<tr>
+<td><strong>Estimación</strong></td>
+<td>6–8 semanas</td>
+</tr>
+</tbody></table>
+<h3>6.1 Trabajo técnico</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Tarea</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6.1</td>
+<td><code>Contract</code> + <code>Engagement</code> + panel de MRR y rentabilidad por cliente</td>
+</tr>
+<tr>
+<td>6.2</td>
+<td><code>CUSTOMER SUCCESS AGENT</code> (reglas de KPI + health score)</td>
+</tr>
+<tr>
+<td>6.3</td>
+<td><code>GROWTH AGENT</code> (ampliación + renovación con aviso)</td>
+</tr>
+<tr>
+<td>6.4</td>
+<td>Dashboard de negocio: B1–B9 + <strong>Business Progress vs Development Progress</strong></td>
+</tr>
+<tr>
+<td>6.5</td>
+<td><strong>Front component <code>Daily Actions</code></strong> (lectura, no fuente de verdad)</td>
+</tr>
+<tr>
+<td>6.6</td>
+<td><strong>Front component <code>Development Status</code></strong> (issues/PRs de GitHub + workflows de n8n)</td>
+</tr>
+<tr>
+<td>6.7</td>
+<td>Medición de <code>effortHoursMonthly</code> y objetivo de reducción</td>
+</tr>
+</tbody></table>
+<h3>6.2 Issues (Fase 6)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-6.1</td>
+<td>Objetos <code>Contract</code> y <code>Engagement</code> + panel de MRR</td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-6.2</td>
+<td><code>CUSTOMER SUCCESS AGENT</code> con reglas de KPI</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-6.3</td>
+<td><code>GROWTH AGENT</code> (ampliación trimestral + renovación)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-6.4</td>
+<td>Dashboard de Business Progress vs Development Progress</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-6.5</td>
+<td>Front component <code>Daily Actions</code></td>
+<td>L</td>
+</tr>
+<tr>
+<td>I-6.6</td>
+<td>Front component <code>Development Status</code></td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-6.7</td>
+<td>Medición de <code>effortHoursMonthly</code> y plan de reducción</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>8. Issues transversales (se abren al inicio, se cierran por fase)</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Título</th>
+<th>Tamaño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>I-X.1</td>
+<td>Plantilla de issue: objetivo, criterios de aceptación, prueba, riesgo, rollback</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-X.2</td>
+<td><code>CHANGELOG.md</code> del proyecto + registro de errores y limitaciones</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-X.3</td>
+<td>Política de secretos y <code>.gitignore</code> por repositorio</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-X.4</td>
+<td>Runbook de rollback (restaurar snapshot n8n, restaurar CSV de Twenty)</td>
+<td>M</td>
+</tr>
+<tr>
+<td>I-X.5</td>
+<td>Informe mensual de coste (infra + APIs + modelos)</td>
+<td>S</td>
+</tr>
+<tr>
+<td>I-X.6</td>
+<td>Checklist de GDPR/LSSI por fase (supresión, opt-out, registro, DPA)</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>9. Puerta de la Fase 1 — decisiones que bloquean</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decisión</th>
+<th>Recomendación de la auditoría</th>
+<th>Impacto si no se decide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>D-01</strong></td>
+<td>¿Dónde alojar Twenty?</td>
+<td><strong>A. Cloud Pro ahora</strong> (única opción ejecutable hoy), <strong>B. self-hosted en el VPS</strong> tras validar</td>
+<td>Fase 1 no arranca</td>
+</tr>
+<tr>
+<td><strong>D-02</strong></td>
+<td>¿Segmentación y cliente ideal?</td>
+<td>Definir antes de automatizar</td>
+<td>Fase 3 produce ruido</td>
+</tr>
+<tr>
+<td><strong>D-03</strong></td>
+<td>¿Appwrite?</td>
+<td><strong>Fuera del plan</strong></td>
+<td>— (se puede cerrar ya)</td>
+</tr>
+<tr>
+<td><strong>D-04</strong></td>
+<td>¿Daily Actions y Development Status?</td>
+<td><strong>Front components</strong> de la app</td>
+<td>Fase 6</td>
+</tr>
+<tr>
+<td><strong>D-05</strong></td>
+<td>¿Canal de correo maestro?</td>
+<td><strong>Twenty</strong> para lectura+registro, <strong>n8n</strong> para envío</td>
+<td>Fase 4</td>
+</tr>
+<tr>
+<td><strong>D-06</strong></td>
+<td>¿Dónde vive el repo?</td>
+<td><strong>Repo nuevo privado <code>fooday-business-engine</code></strong></td>
+<td>Trazabilidad rota</td>
+</tr>
+<tr>
+<td><strong>D-07</strong></td>
+<td>¿Presupuesto de APIs e IA?</td>
+<td>Ver <code>10</code> §5</td>
+<td>Fase 3</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>Nota sobre D-01:</strong> la instalación <em>literal</em> (Docker en el VPS) <strong>no es posible hoy</strong>: no hay SSH al VPS ni Docker local. La Opción A (Cloud Pro) <strong>no requiere instalación</strong>: es crear un workspace y una API key. La Opción B sí requiere SSH y verificación de recursos (issue I-1.16). <strong>Por eso, la primera acción ejecutable de la Fase 1 es I-1.8 + I-1.9 (skills + MCP en Pi), que son locales, reversibles y útiles en cualquier opción.</strong></p>
+</blockquote>
+<hr>
+<h2>10. Resumen de dependencias críticas</h2>
+<table>
+<thead>
+<tr>
+<th>Dependencia</th>
+<th>Quién</th>
+<th>Bloquea</th>
+<th>Coste</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>API key n8n regenerada</td>
+<td>Responsable del VPS</td>
+<td>I-1.9, I-1.11, Fase 3 (jobs), Fase 4</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>Acceso SSH de sólo lectura al VPS</td>
+<td>Responsable</td>
+<td>I-1.16, Opción B de D-01</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>OAuth de Google</td>
+<td>Responsable</td>
+<td>I-4.2, Fase 4</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>Cuentas Exa + PDL</td>
+<td>Responsable + pago</td>
+<td>I-3.1, Fase 3</td>
+<td>~$5-25</td>
+</tr>
+<tr>
+<td>Definición de cliente ideal y catálogo</td>
+<td>Negocio (David)</td>
+<td>Fase 2.1, 2.2</td>
+<td><strong>2-4 h</strong></td>
+</tr>
+<tr>
+<td>Revisión legal externa</td>
+<td>Negocio</td>
+<td>Fase 4.12, 5.5</td>
+<td>~200-500 €</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>Las dos últimas no son técnicas y son las que más bloquean.</strong> Sin cliente ideal definido, todo el sistema es un CRM vacío.</p>
+</blockquote>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>

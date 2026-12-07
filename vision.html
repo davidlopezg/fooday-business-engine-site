@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visión del proyecto · FOODAY Business Engine</title>
+<link rel="stylesheet" href="assets/style.css">
+</head><body><div class="wrap">
+<header>
+  <h1>Visión del proyecto</h1>
+  <p class="sub">Motor comercial: investigar empresas, detectar su problema, encontrar la vía de acceso y cerrar clientes.</p>
+</header>
+<nav><a href="index.html">Inicio</a><a href="vision.html" class="here">Visión del proyecto</a><a href="crm.html">Evaluación del CRM</a><a href="arquitectura.html">Arquitectura objetivo</a><a href="roadmap.html">Roadmap</a><a href="criterios.html">Criterios de aceptación</a></nav>
+<h1>01 · Visión del Proyecto</h1>
+<blockquote>
+<p><strong>Proyecto:</strong> FOODAY Business Engine
+<strong>Fase:</strong> 0 — Auditoría (documental, sin cambios de software)
+<strong>Fecha de auditoría:</strong> 2026-12-07
+<strong>Empresa:</strong> FOODAY PROJECT SL (NIF B55289540) — España
+<strong>Estado:</strong> propuesta. Ningún componente descrito aquí está desplegado para Business Engine.</p>
+</blockquote>
+<hr>
+<h2>0. Leyenda de estados (obligatoria en todos los documentos)</h2>
+<table>
+<thead>
+<tr>
+<th>Marca</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>✅ <strong>HECHO</strong></td>
+<td>Comprobado en esta auditoría. Incluye la evidencia y el método.</td>
+</tr>
+<tr>
+<td>🟡 <strong>SUPUESTO</strong></td>
+<td>Razonable pero no verificado. No usar como base de decisión irreversible.</td>
+</tr>
+<tr>
+<td>💡 <strong>RECOMENDACIÓN</strong></td>
+<td>Propuesta del auditor. Requiere aprobación humana para pasar a ejecución.</td>
+</tr>
+<tr>
+<td>❓ <strong>DECISIÓN PENDIENTE</strong></td>
+<td>Bloqueante. Necesita decisión explícita del responsable.</td>
+</tr>
+<tr>
+<td>⚠️ <strong>RIESGO</strong></td>
+<td>Puede producir daño o bloquear una fase. Tiene mitigación propuesta.</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>1. Objetivo empresarial</h2>
+<p>Construir un sistema que convierta la experiencia comercial de FOODAY (15 años en elBulli como maître, Dirección de Nuevas Tecnologías, consultoría de、餐饮 y más de 20 proyectos) en un <strong>motor repetible y medible de generación de clientes</strong>, reduciendo la dependencia de la dedicación personal del fundador.</p>
+<h3>1.1 Los nueve objetivos de negocio y su instrumentación</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Objetivo de negocio</th>
+<th>Indicador observable</th>
+<th>Instrumento previsto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>B1</td>
+<td>Encontrar empresas que puedan necesitar nuestros servicios</td>
+<td>Empresas detectadas / semana; % con evidencia de tamaño y sector</td>
+<td>Objeto <code>Company</code> + campos de cualificación</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>Investigar cada empresa y comprender su situación</td>
+<td>% de Companies con dossier de investigación firmado (<code>Research</code> en estado <code>completo</code>)</td>
+<td>Dossier en campos + <code>Note</code></td>
+</tr>
+<tr>
+<td>B3</td>
+<td>Detectar problemas y oportunidades de mejora</td>
+<td>Hipótesis de valor por oportunidad; % de oportunidades con ≥1 hipótesis documentada</td>
+<td>Objeto <code>Hypothesis</code></td>
+</tr>
+<tr>
+<td>B4</td>
+<td>Identificar decisores, contactos y prescriptores</td>
+<td>Personas con rol e influencia; prescriptores identificados por Opportunity</td>
+<td>Objeto <code>Person</code> + <code>Relationship</code></td>
+</tr>
+<tr>
+<td>B5</td>
+<td>Priorizar según potencial económico y probabilidad</td>
+<td>Score 0–100 desglosado en potencial/encaje/probabilidad; orden de trabajo real del pipeline</td>
+<td><code>Opportunity</code> + campos de scoring</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>Diseñar estrategias de acceso y relación</td>
+<td>% de oportunidades cualificadas con estrategia de acceso y canal</td>
+<td><code>AccessStrategy</code> / campos</td>
+</tr>
+<tr>
+<td>B7</td>
+<td>Gestionar conversaciones, reuniones y propuestas</td>
+<td>Conversations activas; reuniones hechas; propuestas enviadas</td>
+<td><code>Task</code>, <code>Meeting</code>, <code>Proposal</code></td>
+</tr>
+<tr>
+<td>B8</td>
+<td>Convertir oportunidades en clientes</td>
+<td>Conversión pipeline→cliente; tiempo medio de ciclo</td>
+<td><code>Opportunity</code> → <code>Client</code></td>
+</tr>
+<tr>
+<td>B9</td>
+<td>Detectar nuevas oportunidades en clientes y conseguir recurrencia</td>
+<td>% de clientes con ≥1 expansión; MRR/ingresos recurrentes</td>
+<td><code>Contract</code> / <code>Engagement</code></td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>✅ <strong>HECHO — criterio de diseño:</strong> el sistema se evalúa por B1–B9, no por número de agentes, workflows o líneas de código.</p>
+</blockquote>
+<h3>1.2 La propuesta de valor no es el software</h3>
+<blockquote>
+<p>🟡 <strong>SUPUESTO — a validar en Fase 2:</strong> FOODAY no vende «automatizaciones» ni «software»; vende <strong>identificación y eliminación de puntos de apalancamiento</strong> en un negocio concreto, con un diagnóstico y un resultado económico. El sistema debe poder explicar, para cada oportunidad, <em>qué problema concreto</em> ha detectado y <em>qué valor económico</em> estima. Si al final de Fase 2 no somos capaces de escribir esa frase para 10 empresas, la propuesta comercial está mal formulada y hay que corregirla antes de escalar.</p>
+<p>⚠️ <strong>RIESGO:</strong> si el pipeline se llena de companies detectadas sin hipótesis de valor, el sistema se convierte en una lista de contactos. Eso no es un motor comercial.</p>
+</blockquote>
+<hr>
+<h2>2. Áreas funcionales del sistema</h2>
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Responsabilidad</th>
+<th>Componentes anticipated</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>A. Market Intelligence</strong></td>
+<td>Descubrir, investigar y cualificar empresas; detectar señales y decisores</td>
+<td>MARKET SCOUT, BUSINESS RESEARCHER, PROBLEM DETECTOR, QUALIFICATION AGENT, OPPORTUNITY SCORER</td>
+</tr>
+<tr>
+<td><strong>B. Relationship Intelligence</strong></td>
+<td>Entender cómo acceder a cada empresa</td>
+<td>RELATIONSHIP FINDER, REFERRAL AGENT</td>
+</tr>
+<tr>
+<td><strong>C. Business Development</strong></td>
+<td>Convertir oportunidades en clientes</td>
+<td>COMMUNICATION AGENT, FOLLOW-UP AGENT, RESPONSE MANAGER, MEETING PREPARATION AGENT, BUSINESS DIAGNOSIS AGENT, PROPOSAL AGENT</td>
+</tr>
+<tr>
+<td><strong>D. Customer Success &amp; Growth</strong></td>
+<td>Retener, expandir y facturar de forma recurrente</td>
+<td>CUSTOMER SUCCESS AGENT, GROWTH AGENT</td>
+</tr>
+</tbody></table>
+<h3>2.1 Pipeline comercial (9 etapas,核 de la Fase 1)</h3>
+<pre><code>DETECTADA → INVESTIGADA → CUALIFICADA → ACCESO IDENTIFICADO → CONTACTADA
+         → CONVERSACIÓN ACTIVA → REUNIÓN → PROPUESTA → CLIENTE
+</code></pre>
+<p>Reglas que el sistema <strong>debe</strong> sostener desde el primer día:</p>
+<ul>
+<li><strong>No borrar</strong> oportunidades que no avanzan. Se archivan con <code>discardReason</code>, <code>learning</code>, <code>nextReviewDate</code>, <code>reactivable = true</code>.</li>
+<li>Permitir <strong>mantener</strong> (sin cambio de etapa), <strong>reactivar</strong> (volver a una etapa anterior con motivo), <strong>redirigir a otro canal</strong> y <strong>redirigir a otro servicio</strong> (etiqueta de línea de servicio, no objeto nuevo).</li>
+<li><strong>Derivar a prescriptor o socio</strong>: una Opportunity puede tener <code>referredBy = Person</code>; la derivación es un estado, no una copia del registro.</li>
+<li>Toda Opportunity lleva <strong>motivo de bloqueo o pérdida</strong>, <strong>aprendizaje</strong>, <strong>canal</strong>, <strong>próxima acción</strong> y <strong>fecha de revisión</strong>. Sin próxima acción, la oportunidad es ruido.</li>
+</ul>
+<blockquote>
+<p>💡 <strong>RECOMENDACIÓN:</strong> el estado del pipeline debe ser un campo de <strong>selección</strong> (no un objeto aparte) en el CRM elegido, para poder usar Kanban nativo y analítica por etapa. Ver <code>04_CRM_EVALUATION.md</code> y <code>06_DATA_MODEL.md</code>.</p>
+</blockquote>
+<hr>
+<h2>3. Los dos progresses que no deben confundirse</h2>
+<table>
+<thead>
+<tr>
+<th>Progress</th>
+<th>Mide</th>
+<th>Fuente de verdad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>BUSINESS PROGRESS</strong></td>
+<td>Empresas, oportunidades, conversaciones, reuniones, propuestas, clientes, ingresos recurrentes</td>
+<td>Objetos comerciales del CRM + contables</td>
+</tr>
+<tr>
+<td><strong>DEVELOPMENT PROGRESS</strong></td>
+<td>Funcionalidades, código, integraciones, automatizaciones, pruebas, incidencias</td>
+<td>GitHub (issues, PRs, CI) + n8n (workflows, ejecuciones)</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>💡 <strong>RECOMENDACIÓN:</strong> un panel que compare ambos y <strong>avise cuando el progreso técnico sube y el comercial no</strong>. Es la métrica que evita construir un CRM perfecto con cero clientes.</p>
+<p>⚠️ <strong>RIESGO identificado en la auditoría:</strong> el ecosistema actual (<code>fooday-intelligence-core</code>) muestra un progreso técnico muy alto —67 agentes, 44 skills, 36 áreas documentales, 123 workflows n8n— y <strong>ningún dato que vincule esa capacidad conpipeline comercial</strong>. Es exactamente el patrón que este sistema debe evitar repetir.</p>
+</blockquote>
+<hr>
+<h2>4. Experiencia de usuario requerida</h2>
+<p>Seis superficies, todas servidas por el CRM (no por una interfaz paralela):</p>
+<ol>
+<li><strong>Business Overview</strong> — empresas detectadas, oportunidades cualificadas, conversaciones activas, reuniones, propuestas, clientes, ingresos recurrentes, evolución del pipeline.</li>
+<li><strong>Business Pipeline</strong> — Kanban con filtros, prioridad, próxima acción, motivos de bloqueo, tiempo en etapa.</li>
+<li><strong>Company Profile</strong> — información general, inteligencia empresarial, problemas detectados, oportunidades, personas, relaciones, interacciones, reuniones, propuestas, historial.</li>
+<li><strong>Daily Actions</strong> — empresas que requieren atención, respuestas pendientes, seguimientos, reuniones a preparar, oportunidades a reactivar.</li>
+<li><strong>Relationship Map</strong> — empresas, personas, relaciones, prescriptores, conexiones.</li>
+<li><strong>Development Status</strong> — progreso técnico, funcionalidades, pruebas, automatizaciones, errores.</li>
+</ol>
+<blockquote>
+<p>💡 <strong>RECOMENDACIÓN (regla dura):</strong> no se construye una interfaz propia para estos seis panels mientras el CRM elegido no cubra al menos el 80 % del caso de uso. La excepción son <em>Daily Actions</em> y <em>Development Status</em>, que son las dos superficies que la mayoría de CRMs no cubren y que sí justifican una pieza propia ligera (ver <code>05_TARGET_ARCHITECTURE.md</code>, decisión D-04).</p>
+<p>⚠️ <strong>RIESGO:</strong> una interfaz paralela es el camino más caro a la duplicación de datos y al fin de la fuente de verdad.</p>
+</blockquote>
+<hr>
+<h2>5. Principios de arquitectura (heredados del encargo, con estado de verificación)</h2>
+<table>
+<thead>
+<tr>
+<th>Principio</th>
+<th>Estado tras la auditoría</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reutilizar antes de desarrollar</td>
+<td>✅ El activo reutilizable es mayor de lo que suponía el enunciado (ver <code>02_CURRENT_ARCHITECTURE.md</code>)</td>
+</tr>
+<tr>
+<td>No crear un CRM propio si Twenty cubre las necesidades</td>
+<td>✅ <strong>Verificado: Twenty v2 cubre companies, people, opportunities, pipeline Kanban, notas, tareas, dashboards, API, webhooks, workflows, apps, MCP y agentes IA</strong></td>
+</tr>
+<tr>
+<td>No duplicar bases de datos</td>
+<td>⚠️ Hoy existen 3 stores activos (Supabase ×2, n8n + Notion como stores de trabajo). Hay que elegir uno como fuente de verdad comercial</td>
+</tr>
+<tr>
+<td>Fuente de verdad clara por tipo de información</td>
+<td>❓ Pendiente de decisión formal (ver <code>05</code>, tabla de propiedad de datos)</td>
+</tr>
+<tr>
+<td>API y webhooks para integrar</td>
+<td>✅ Twenty ofrece REST, GraphQL, Metadata API y webhooks; n8n ofrece webhook + API <code>/api/v1</code></td>
+</tr>
+<tr>
+<td>Separar lógica de negocio de interfaz</td>
+<td>✅ Soportado por el modelo de <em>apps</em> de Twenty (logic functions en servidor, front components sandboxeados)</td>
+</tr>
+<tr>
+<td>Componentes modulares</td>
+<td>✅ n8n ya tiene arquitectura modular (<code>lib/</code> + <code>agents/</code> + <code>skills/</code>); <code>fooday-productivity</code> tiene <code>src/lib/</code> separado de <code>src/app/</code></td>
+</tr>
+<tr>
+<td>Evitar dependencias innecesarias</td>
+<td>💡 <strong>Appwrite no aporta valor con Twenty como núcleo</strong> → se recomienda eliminar del plan</td>
+</tr>
+<tr>
+<td>Costes de infra y modelos IA controlados</td>
+<td>⚠️ Hoy hay al menos 4 proveedores de IA configurados a la vez (OpenAI, Anthropic/DeepSeek, MiniMax, OpenRouter) sin política de coste</td>
+</tr>
+<tr>
+<td>No realizar cambios destructivos</td>
+<td>✅ Restricción ya asumida en <code>migracion-odoo</code> (no tocar <code>root-n8n-1</code>, <code>root-traefik-1</code>, volúmenes)</td>
+</tr>
+<tr>
+<td>No exponer credenciales ni secretos</td>
+<td>⚠️ <strong>Dos hallazgos reales</strong> (ver <code>03_TECHNICAL_AUDIT.md</code> §6): secreto de Supabase visible en la tabla de procesos; token de GitHub incrustado en una URL de remote</td>
+</tr>
+<tr>
+<td>Trazabilidad de las acciones de los agentes</td>
+<td>✅ Patrón ya implementado en <code>fooday-n8n</code> (<code>logs/agent_runs/*.jsonl</code>, dry-run + hash de plan + aprobación)</td>
+</tr>
+<tr>
+<td>Aprobación humana para comunicación externa</td>
+<td>✅ Patrón ya implementado: workflow <code>AI Email processing autoresponder with approval (Yes/No)</code> en n8n</td>
+</tr>
+<tr>
+<td>Sin campañas masivas ni comunicaciones contrarias a GDPR/LSSI</td>
+<td>⚠️ <strong>Requiere diseño explícito</strong> (ver <code>10_RISKS_AND_COSTS.md</code> §4)</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>6. Alcance y no-objetivos</h2>
+<h3>6.1 En alcance (Fases 1–6)</h3>
+<ul>
+<li>CRM operativo con modelo comercial mínimo.</li>
+<li>Pipeline de 9 etapas operable y con datos reales.</li>
+<li>Investigación, scoring, relaciones, comunicaciones con aprobación, reuniones, propuestas, clientes y recurrencia.</li>
+<li>Automatizaciones solo donde aporten resultado comercial demonstrable.</li>
+</ul>
+<h3>6.2 Fuera de alcance (explícitamente)</h3>
+<ul>
+<li>Sustituir a n8n como plataforma general de automatización personal.</li>
+<li>Migrar Odoo (proyecto <code>migracion-odoo</code>, bloqueado y con contrato de no tocar).</li>
+<li>Rediseñar <code>fooday-productivity</code> (es un sistema personal de productividad, no un CRM).</li>
+<li>Construir un CRM propio, un framework de agentes propio o una base de datos nueva.</li>
+<li>Automatizar salidas a Internet a escala.</li>
+<li>Reconstruir <code>fooday-shell</code>, <code>gogcli</code> o <code>browser-use</code> (ya existen y funcionan).</li>
+</ul>
+<hr>
+<h2>7. Criterio de éxito de la Fase 0 (esta auditoría)</h2>
+<p>La Fase 0 está cumplida cuando:</p>
+<ol>
+<li>✅ El estado real de la infraestructura está verificado, con evidencia y con los bloqueos explícitos.</li>
+<li>✅ Twenty, EspoCRM y Odoo CRM están comparados con criterios de coste, tiempo, API, automatización y licencia.</li>
+<li>✅ Existe una arquitectura objetivo con fuentes de verdad asignadas.</li>
+<li>✅ Existe un modelo de datos que encaja en el CRM elegido sin duplicar.</li>
+<li>✅ Los 15 agentes tienen contrato de entradas/salidas, coste, modelo, límites de autonomía y pruebas.</li>
+<li>✅ Los 12 workflows n8n están evaluados y priorizados (solo los imprescindibles para el primer resultado).</li>
+<li>✅ Existe un roadmap por fases con issues, pruebas y criterios de aceptación.</li>
+<li>✅ Existe un registro de riesgos con costes y un paquete de decisiones pendientes del usuario.</li>
+</ol>
+<hr>
+<h2>8. Primer resultado empresarial objetivo (Fase 2) — objetivos de validación, no garantías</h2>
+<table>
+<thead>
+<tr>
+<th>Métrica</th>
+<th>Objetivo de validación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Empresas investigadas</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Oportunidades seleccionadas</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Posibles prescriptores identificados</td>
+<td>5</td>
+</tr>
+<tr>
+<td>Problema / hipótesis de valor por oportunidad</td>
+<td>1 (mínimo)</td>
+</tr>
+<tr>
+<td>Estrategia de acceso por empresa</td>
+<td>1 (mínimo)</td>
+</tr>
+<tr>
+<td>Pipeline visual operativo</td>
+<td>Sí, con datos reales</td>
+</tr>
+<tr>
+<td>Próximas acciones claras</td>
+<td>Sí, sin oportunidad huérfana</td>
+</tr>
+</tbody></table>
+<blockquote>
+<p>⚠️ <strong>RIESGO de interpretación:</strong> 20/10/5 son <em>objetivos de validación de la maquinaria</em>, no un compromiso comercial. Si tras 20 empresas investigadas el 90 % se descarta por falta de encaje, el sistema ha funcionado y la conclusion correcta es <strong>cambiar el segmento objetivo</strong>, no construir más agentes.</p>
+</blockquote>
+<hr>
+<h2>9. La pregunta que este sistema debe responder</h2>
+<blockquote>
+<p>«¿Por qué me compro FOODAY a mí?»</p>
+</blockquote>
+<p>Si el sistema no puede producir, para cada oportunidad, una frase del tipo:
+<em>«Esta empresa pierde X porque Y. Podemos intervenir en Z y el retorno estimado es W»</em>,
+entonces el sistema está produciendo actividad, no negocio. <strong>Este es el criterio de aceptación de mayor peso de todo el proyecto.</strong></p>
+<hr>
+<h2>10. Documentos de esta auditoría</h2>
+<table>
+<thead>
+<tr>
+<th>Doc</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>01_PROJECT_VISION.md</code></td>
+<td>Este documento</td>
+</tr>
+<tr>
+<td><code>02_CURRENT_ARCHITECTURE.md</code></td>
+<td>Estado real verificado del entorno y activos reutilizables</td>
+</tr>
+<tr>
+<td><code>03_TECHNICAL_AUDIT.md</code></td>
+<td>Auditoría técnica detallada, riesgos de credenciales y bloqueos</td>
+</tr>
+<tr>
+<td><code>04_CRM_EVALUATION.md</code></td>
+<td>Comparación técnica y económica de Twenty, EspoCRM, Odoo y alternativas</td>
+</tr>
+<tr>
+<td><code>05_TARGET_ARCHITECTURE.md</code></td>
+<td>Arquitectura recomendada, fuentes de verdad, integraciones</td>
+</tr>
+<tr>
+<td><code>06_DATA_MODEL.md</code></td>
+<td>Modelo de datos propuesto sobre el CRM elegido</td>
+</tr>
+<tr>
+<td><code>07_AGENT_ARCHITECTURE.md</code></td>
+<td>Los 15 agentes: contrato, coste, límites y pruebas</td>
+</tr>
+<tr>
+<td><code>08_IMPLEMENTATION_ROADMAP.md</code></td>
+<td>Fases 0–6 con issues, estimaciones y resultados demostrables</td>
+</tr>
+<tr>
+<td><code>09_ACCEPTANCE_CRITERIA.md</code></td>
+<td>Criterios de aceptación y puertas de calidad</td>
+</tr>
+<tr>
+<td><code>10_RISKS_AND_COSTS.md</code></td>
+<td>Registro de riesgos, marco legal y estimación de costes</td>
+</tr>
+</tbody></table>
+<p><strong>Siguiente paso:</strong> requiere las decisiones pendientes listadas en <code>10_RISKS_AND_COSTS.md</code> §7 y en <code>05_TARGET_ARCHITECTURE.md</code> §8. <strong>No avanzar de fase sin aprobación explícita.</strong></p>
+
+<footer>
+  <p>FOODAY Business Engine · auditoría de Fase 0 (2026-12-07).
+  Documentación pública: <strong>versión redactada</strong>. La auditoría completa
+  (infraestructura, credenciales, costes) permanece en el repositorio privado.</p>
+</footer>
+</div></body></html>
